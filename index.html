@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portes do Gean — Jogos para Android</title>
+<meta name="description" content="Portes e traduções para Android feitos por Gean Moura: Barnyard PT-BR e MX Unleashed. Baixe direto pelo celular.">
+<link rel="icon" type="image/png" href="assets/barnyard.png">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --bg:#101014; --card:#1a1a21; --text:#f2f2f5; --muted:#a7a7b3;
+    --barn-red:#c93b2e; --barn-sky:#7ec8e3; --barn-wood:#8a5a33;
+    --mx-red:#e01e26; --mx-orange:#ff7a1a;
+  }
+  body{
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #26262f 0%, var(--bg) 60%);
+    color: var(--text); line-height:1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap{ max-width:880px; margin:0 auto; padding:28px 18px 48px; }
+  header{ text-align:center; padding:26px 0 8px; }
+  header .kicker{
+    display:inline-block; font-size:.8rem; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--muted); border:1px solid #33333f; border-radius:999px; padding:5px 14px;
+  }
+  header h1{ font-size:clamp(2rem,7vw,3.2rem); line-height:1.1; margin:16px 0 8px; font-weight:800; }
+  header h1 .grad{
+    background:linear-gradient(92deg,var(--barn-sky),#ffd166 55%,var(--mx-orange));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  header p{ color:var(--muted); max-width:560px; margin:0 auto; }
+  .games{ display:grid; gap:26px; margin-top:34px; }
+  @media (min-width:760px){ .games{ grid-template-columns:1fr 1fr; align-items:start; } }
+  .card{
+    background:var(--card); border:1px solid #2b2b35; border-radius:22px;
+    overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+  .card .art{ display:block; width:100%; aspect-ratio:1/1; object-fit:cover; }
+  .card .body{ padding:22px 22px 24px; }
+  .tag{
+    display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.14em;
+    text-transform:uppercase; padding:4px 10px; border-radius:999px; margin-bottom:10px;
+  }
+  .card h2{ font-size:1.65rem; line-height:1.15; margin-bottom:8px; }
+  .card .desc{ color:var(--muted); margin-bottom:16px; }
+  .feats{ list-style:none; margin-bottom:18px; display:grid; gap:7px; }
+  .feats li{ padding-left:26px; position:relative; }
+  .feats li::before{ content:"✓"; position:absolute; left:2px; font-weight:800; }
+  .steps{
+    background:rgba(255,255,255,.04); border:1px solid #2b2b35; border-radius:14px;
+    padding:14px 16px; margin-bottom:20px; font-size:.95rem;
+  }
+  .steps strong{ display:block; margin-bottom:6px; }
+  .steps ol{ margin-left:20px; display:grid; gap:3px; color:var(--muted); }
+  .steps b{ color:var(--text); }
+  .btn{
+    display:block; text-align:center; text-decoration:none; color:#fff;
+    font-size:1.12rem; font-weight:800; padding:16px 18px; border-radius:14px;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn small{ display:block; font-size:.8rem; font-weight:600; opacity:.85; margin-top:2px; }
+  .credit{ text-align:center; color:var(--muted); font-size:.9rem; margin-top:14px; }
+  .credit a{ color:var(--text); font-weight:700; text-decoration:none; }
+  /* Barnyard identity: farm sky, barn red, wood */
+  .barnyard{ border-top:6px solid var(--barn-red); }
+  .barnyard .tag{ background:rgba(126,200,227,.16); color:var(--barn-sky); }
+  .barnyard .feats li::before{ color:#7ed491; }
+  .barnyard .btn{ background:linear-gradient(180deg,#d94a3a,var(--barn-red)); box-shadow:0 10px 24px rgba(201,59,46,.35); }
+  /* MX identity: black, red, dirt orange */
+  .mx{ border-top:6px solid var(--mx-red); }
+  .mx .tag{ background:rgba(224,30,38,.16); color:#ff6b5e; }
+  .mx h2{ font-style:italic; text-transform:uppercase; letter-spacing:.01em; }
+  .mx .feats li::before{ color:var(--mx-orange); }
+  .mx .btn{ background:linear-gradient(180deg,#f02a30,var(--mx-red)); box-shadow:0 10px 24px rgba(224,30,38,.35); }
+  footer{ text-align:center; color:var(--muted); margin-top:40px; font-size:.95rem; }
+  footer a{ color:var(--text); font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">Android · Download direto</span>
+    <h1>Portes do <span class="grad">Gean</span></h1>
+    <p>Jogos clássicos rodando no celular, traduzidos e adaptados por Gean Moura.
+       Baixa o aplicativo, abre e os dados do jogo descem por dentro dele.</p>
+  </header>
+
+  <main class="games">
+
+    <!-- BARNYARD -->
+    <section class="card barnyard">
+      <img class="art" src="assets/barnyard.png" alt="Ícone do Barnyard: a vaca Otis na frente do celeiro">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · Android</span>
+        <h2>Barnyard PT-BR</h2>
+        <p class="desc">O jogo do filme <em>O Segredo dos Animais</em> inteiro em português
+           brasileiro: menus, falas e legendas, com acentos em tudo.</p>
+        <ul class="feats">
+          <li>Tradução completa com acentos</li>
+          <li>Modo de neve opcional, liga e desliga no jogo</li>
+          <li>Atualizações de texto e do app por dentro do jogo</li>
+          <li>Botões de toque e suporte a controle Bluetooth</li>
+        </ul>
+        <div class="steps">
+          <strong>Como instalar</strong>
+          <ol>
+            <li>Baixa e instala o aplicativo abaixo.</li>
+            <li>Abre o jogo: os dados baixam <b>por dentro do app</b>.</li>
+            <li>Na tela de idioma, escolhe <b>“English”</b> para ver o português.</li>
+          </ol>
+        </div>
+        <a class="btn" href="https://github.com/geansmith1233211-afk/barnyard-ptbr-updates/releases/download/v39/Barnyard_PT-BR_v39.apk">
+          Baixar o Barnyard
+          <small>Versão v39 · Android</small>
+        </a>
+        <p class="credit">Traduzido por Gean Moura ·
+          <a href="https://instagram.com/gean.xt77" target="_blank" rel="noopener">Instagram @gean.xt77</a></p>
+      </div>
+    </section>
+
+    <!-- MX UNLEASHED -->
+    <section class="card mx">
+      <img class="art" src="assets/mx-unleashed.jpg" alt="Arte do MX Unleashed: piloto de motocross de vermelho empinando a moto">
+      <div class="body">
+        <span class="tag">Porte nativo · Android</span>
+        <h2>MX Unleashed</h2>
+        <p class="desc">O clássico de motocross rodando nativo no celular, com a interface
+           toda em português e botões de toque na tela.</p>
+        <ul class="feats">
+          <li>Interface em português brasileiro</li>
+          <li>Modo livre para explorar os mapas</li>
+          <li>Botões de toque e suporte a controle Bluetooth</li>
+          <li>Atualizações por dentro do app</li>
+        </ul>
+        <div class="steps">
+          <strong>Como instalar</strong>
+          <ol>
+            <li>Baixa e instala o aplicativo abaixo.</li>
+            <li>Abre o jogo: os dados baixam <b>por dentro do app</b>.</li>
+            <li>Pronto — é só acelerar no modo livre.</li>
+          </ol>
+        </div>
+        <a class="btn" href="https://github.com/geansmith1233211-afk/mx-unleashed-android/releases/latest/download/mx-unleashed-android.apk">
+          Baixar o MX Unleashed
+          <small>Sempre a versão mais nova · Android</small>
+        </a>
+        <p class="credit">Porte por Gean Moura ·
+          <a href="https://instagram.com/gean.xt77" target="_blank" rel="noopener">Instagram @gean.xt77</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Feito por <strong>Gean Moura</strong> ·
+       <a href="https://instagram.com/gean.xt77" target="_blank" rel="noopener">@gean.xt77</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
