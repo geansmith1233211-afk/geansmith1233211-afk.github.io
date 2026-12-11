@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portes do Gean — Jogos para Android</title>
-<meta name="description" content="Portes e traduções para Android feitos por Gean Moura: Barnyard PT-BR e MX Unleashed. Baixe direto pelo celular.">
+<title>PortZone — O seu radar de ports</title>
+<meta name="description" content="PortZone, o seu radar de ports: Barnyard PT-BR e MX Unleashed para Android. Baixe direto pelo celular.">
 <link rel="icon" type="image/png" href="assets/barnyard.png">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -15,7 +15,7 @@
   }
   body{
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    background: radial-gradient(1200px 600px at 50% -10%, #26262f 0%, var(--bg) 60%);
+    background: radial-gradient(1200px 600px at 50% -10%, #3a0d12 0%, var(--bg) 62%);
     color: var(--text); line-height:1.55;
     -webkit-font-smoothing: antialiased;
   }
@@ -27,10 +27,23 @@
   }
   header h1{ font-size:clamp(2rem,7vw,3.2rem); line-height:1.1; margin:16px 0 8px; font-weight:800; }
   header h1 .grad{
-    background:linear-gradient(92deg,var(--barn-sky),#ffd166 55%,var(--mx-orange));
+    background:linear-gradient(92deg,#ff2a32,#ff7a1a);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
   header p{ color:var(--muted); max-width:560px; margin:0 auto; }
+  .logo{
+    width:104px; height:104px; margin:0 auto 6px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 38%, #2b2b33 0%, #0c0c10 68%);
+    border:3px solid #e01e26; box-shadow:0 0 0 5px rgba(224,30,38,.18), 0 14px 34px rgba(224,30,38,.35);
+    font-size:2.6rem; font-weight:900; font-style:italic; letter-spacing:-.04em; color:#fff;
+  }
+  .logo span{ color:#ff2a32; }
+  .insta{
+    display:inline-block; margin-top:18px; text-decoration:none; color:#fff; font-weight:800;
+    background:linear-gradient(180deg,#f02a30,#c40f18); padding:12px 22px; border-radius:999px;
+    box-shadow:0 10px 24px rgba(224,30,38,.35);
+  }
   .games{ display:grid; gap:26px; margin-top:34px; }
   @media (min-width:760px){ .games{ grid-template-columns:1fr 1fr; align-items:start; } }
   .card{
@@ -83,10 +96,13 @@
 <div class="wrap">
 
   <header>
+    <div class="logo" aria-hidden="true">P<span>Z</span></div>
     <span class="kicker">Android · Download direto</span>
-    <h1>Portes do <span class="grad">Gean</span></h1>
-    <p>Jogos clássicos rodando no celular, traduzidos e adaptados por Gean Moura.
-       Baixa o aplicativo, abre e os dados do jogo descem por dentro dele.</p>
+    <h1><span class="grad">PortZone</span></h1>
+    <p><strong>O seu radar de ports.</strong> Jogos clássicos rodando no celular,
+       traduzidos e adaptados por Gean Moura. Baixa o aplicativo, abre e os dados
+       do jogo descem por dentro dele.</p>
+    <a class="insta" href="https://instagram.com/portzone.1" target="_blank" rel="noopener">Instagram @portzone.1</a>
   </header>
 
   <main class="games">
@@ -148,16 +164,16 @@
           Baixar o MX Unleashed
           <small>Sempre a versão mais nova · Android</small>
         </a>
-        <p class="credit">Porte por Gean Moura ·
-          <a href="https://instagram.com/gean.xt77" target="_blank" rel="noopener">Instagram @gean.xt77</a></p>
+        <p class="credit">Porte PortZone, por Gean Moura ·
+          <a href="https://instagram.com/portzone.1" target="_blank" rel="noopener">Instagram @portzone.1</a></p>
       </div>
     </section>
 
   </main>
 
   <footer>
-    <p>Feito por <strong>Gean Moura</strong> ·
-       <a href="https://instagram.com/gean.xt77" target="_blank" rel="noopener">@gean.xt77</a></p>
+    <p><strong>PortZone</strong> — o seu radar de ports · por Gean Moura ·
+       <a href="https://instagram.com/portzone.1" target="_blank" rel="noopener">@portzone.1</a></p>
   </footer>
 
 </div>
