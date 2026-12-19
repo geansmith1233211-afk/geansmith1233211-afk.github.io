@@ -19,7 +19,7 @@
     color: var(--text); line-height:1.55;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap{ max-width:880px; margin:0 auto; padding:28px 18px 48px; }
+  .wrap{ max-width:980px; margin:0 auto; padding:28px 18px 48px; }
   header{ text-align:center; padding:26px 0 8px; }
   header .kicker{
     display:inline-block; font-size:.8rem; letter-spacing:.22em; text-transform:uppercase;
@@ -32,7 +32,7 @@
   }
   header p{ color:var(--muted); max-width:560px; margin:0 auto; }
   .logo{
-    width:168px; height:168px; display:block; margin:0 auto 10px; border-radius:50%;
+    width:120px; height:120px; display:block; margin:0 auto 10px; border-radius:50%;
     filter:drop-shadow(0 12px 32px rgba(224,30,38,.45));
   }
   .insta{
@@ -40,33 +40,38 @@
     background:linear-gradient(180deg,#f02a30,#c40f18); padding:12px 22px; border-radius:999px;
     box-shadow:0 10px 24px rgba(224,30,38,.35);
   }
-  .games{ display:grid; gap:26px; margin-top:34px; }
-  @media (min-width:760px){ .games{ grid-template-columns:1fr 1fr; align-items:start; } }
+  .section{ margin-top:38px; }
+  .section-head{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .section-head h2{ font-size:1.45rem; white-space:nowrap; }
+  .section-head::after{ content:""; height:1px; flex:1; background:#33333f; }
+  .section-head p{ color:var(--muted); font-size:.9rem; }
+  .games{ display:grid; gap:16px; grid-template-columns:repeat(2,1fr); align-items:start; }
+  @media (min-width:760px){ .games.ps2-grid{ grid-template-columns:repeat(4,1fr); } .games.android-grid{ grid-template-columns:repeat(2,1fr); max-width:640px; } }
   .card{
     background:var(--card); border:1px solid #2b2b35; border-radius:22px;
     overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.45);
   }
   .card .art{ display:block; width:100%; aspect-ratio:1/1; object-fit:cover; }
-  .card .body{ padding:22px 22px 24px; }
+  .card .body{ padding:14px 14px 16px; }
   .tag{
     display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.14em;
     text-transform:uppercase; padding:4px 10px; border-radius:999px; margin-bottom:10px;
   }
-  .card h2{ font-size:1.65rem; line-height:1.15; margin-bottom:8px; }
-  .card .desc{ color:var(--muted); margin-bottom:16px; }
-  .feats{ list-style:none; margin-bottom:18px; display:grid; gap:7px; }
+  .card h3{ font-size:1.05rem; line-height:1.15; margin-bottom:8px; }
+  .card .desc{ color:var(--muted); margin-bottom:10px; font-size:.88rem; }
+  .feats{ list-style:none; margin-bottom:12px; display:grid; gap:5px; font-size:.85rem; }
   .feats li{ padding-left:26px; position:relative; }
   .feats li::before{ content:"✓"; position:absolute; left:2px; font-weight:800; }
   .steps{
     background:rgba(255,255,255,.04); border:1px solid #2b2b35; border-radius:14px;
-    padding:14px 16px; margin-bottom:20px; font-size:.95rem;
+    padding:10px 12px; margin-bottom:12px; font-size:.82rem;
   }
   .steps strong{ display:block; margin-bottom:6px; }
   .steps ol{ margin-left:20px; display:grid; gap:3px; color:var(--muted); }
   .steps b{ color:var(--text); }
   .btn{
     display:block; text-align:center; text-decoration:none; color:#fff;
-    font-size:1.12rem; font-weight:800; padding:16px 18px; border-radius:14px;
+    font-size:.95rem; font-weight:800; padding:11px 12px; border-radius:14px;
     transition:transform .12s ease, filter .12s ease;
   }
   .btn:active{ transform:scale(.98); }
@@ -81,7 +86,7 @@
   /* MX identity: black, red, dirt orange */
   .mx{ border-top:6px solid var(--mx-red); }
   .mx .tag{ background:rgba(224,30,38,.16); color:#ff6b5e; }
-  .mx h2{ font-style:italic; text-transform:uppercase; letter-spacing:.01em; }
+  .mx h3{ font-style:italic; text-transform:uppercase; letter-spacing:.01em; }
   .mx .feats li::before{ color:var(--mx-orange); }
   .mx .btn{ background:linear-gradient(180deg,#f02a30,var(--mx-red)); box-shadow:0 10px 24px rgba(224,30,38,.35); }
   /* PS2 translated identity */
@@ -99,7 +104,7 @@
 
   <header>
     <img class="logo" src="assets/portzone-logo.png" alt="Logo da PortZone">
-    <span class="kicker">Android · Download direto</span>
+    <span class="kicker">Android · PS2 · Download direto</span>
     <h1><span class="grad">PortZone</span></h1>
     <p><strong>O seu radar de ports.</strong> Jogos clássicos rodando no celular,
        traduzidos e adaptados por Gean Moura. Baixa o aplicativo, abre e os dados
@@ -107,14 +112,17 @@
     <a class="insta" href="https://instagram.com/portzone.1" target="_blank" rel="noopener">Instagram @portzone.1</a>
   </header>
 
-  <main class="games">
+  <main>
+    <section class="section" id="android">
+      <div class="section-head"><h2>📱 Android</h2><p>Portes pra celular</p></div>
+      <div class="games android-grid">
 
     <!-- BARNYARD -->
     <section class="card barnyard">
       <img class="art" src="assets/barnyard.png" alt="Ícone do Barnyard: a vaca Otis na frente do celeiro">
       <div class="body">
         <span class="tag">Tradução PT-BR · Android</span>
-        <h2>Barnyard PT-BR</h2>
+        <h3>Barnyard PT-BR</h3>
         <p class="desc">O jogo do filme <em>O Segredo dos Animais</em> inteiro em português
            brasileiro: menus, falas e legendas, com acentos em tudo.</p>
         <ul class="feats">
@@ -145,7 +153,7 @@
       <img class="art" src="assets/mx-unleashed.jpg" alt="Arte do MX Unleashed: piloto de motocross de vermelho empinando a moto">
       <div class="body">
         <span class="tag">Porte nativo · Android</span>
-        <h2>MX Unleashed</h2>
+        <h3>MX Unleashed</h3>
         <p class="desc">O clássico de motocross rodando nativo no celular, com a interface
            toda em português e botões de toque na tela.</p>
         <ul class="feats">
@@ -171,12 +179,19 @@
       </div>
     </section>
 
+      </div>
+    </section>
+
+    <section class="section" id="ps2">
+      <div class="section-head"><h2>🎮 PS2 Traduzido</h2><p>ISO em português</p></div>
+      <div class="games ps2-grid">
+
     <!-- LOONEY TUNES: ACME ARSENAL -->
     <section class="card ps2">
       <img class="art cover" src="assets/looney-tunes.webp" alt="Capa do Looney Tunes: Acme Arsenal de PS2 traduzido PT-BR">
       <div class="body">
         <span class="tag">Tradução PT-BR · PS2</span>
-        <h2>Looney Tunes: Acme Arsenal PT-BR</h2>
+        <h3>Looney Tunes: Acme Arsenal PT-BR</h3>
         <p class="desc">Looney Tunes: Acme Arsenal traduzido para português brasileiro.
            Entre na aventura maluca do Pernalonga, do Patolino e da turma toda.</p>
         <ul class="feats">
@@ -205,7 +220,7 @@
       <img class="art cover" src="assets/billy-mandy.webp" alt="Capa do Billy &amp; Mandy de PS2 traduzido PT-BR">
       <div class="body">
         <span class="tag">Tradução PT-BR · PS2</span>
-        <h2>Billy &amp; Mandy PT-BR</h2>
+        <h3>Billy &amp; Mandy PT-BR</h3>
         <p class="desc">Billy &amp; Mandy traduzido para português brasileiro.
            Entre nas batalhas malucas do Billy, da Mandy e do Puro Osso.</p>
         <ul class="feats">
@@ -233,7 +248,7 @@
       <img class="art cover" src="assets/madagascar2.webp" alt="Capa do Madagascar 2 de PS2 traduzido PT-BR">
       <div class="body">
         <span class="tag">Tradução PT-BR · PS2</span>
-        <h2>Madagascar 2 PT-BR</h2>
+        <h3>Madagascar 2 PT-BR</h3>
         <p class="desc">Madagascar 2 traduzido para português brasileiro.
            Ajude Alex, Marty, Glória e Melman na viagem de volta pra Nova York.</p>
         <ul class="feats">
@@ -261,7 +276,7 @@
       <img class="art cover" src="assets/judge-dredd.webp" alt="Capa do Judge Dredd de PS2 traduzido PT-BR">
       <div class="body">
         <span class="tag">Tradução PT-BR · PS2</span>
-        <h2>Judge Dredd PT-BR</h2>
+        <h3>Judge Dredd PT-BR</h3>
         <p class="desc">Judge Dredd traduzido para português brasileiro.
            Ajude o Juiz Dredd a proteger Mega-City One dos Juízes das Trevas.</p>
         <ul class="feats">
@@ -285,6 +300,8 @@
       </div>
     </section>
 
+      </div>
+    </section>
   </main>
 
   <footer>
