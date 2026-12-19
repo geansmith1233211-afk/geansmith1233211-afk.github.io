@@ -95,6 +95,11 @@
   .ps2 .btn{ background:linear-gradient(180deg,#f02a30,#c40f18); box-shadow:0 10px 24px rgba(224,30,38,.35); }
   .card .art.cover{ width:100%; height:auto; object-fit:contain; }
 
+  .card{ cursor:pointer; }
+  .card .desc{ transition:max-height .25s ease; }
+  .card.expanded .desc{ -webkit-line-clamp:unset; display:block; overflow:visible; }
+  .card .more{ color:var(--muted); font-size:.72rem; margin-bottom:8px; }
+  .card.expanded .more{ display:none; }
   footer{ text-align:center; color:var(--muted); margin-top:40px; font-size:.95rem; }
   footer a{ color:var(--text); font-weight:700; text-decoration:none; }
 </style>
@@ -125,6 +130,7 @@
         <h3>Barnyard PT-BR</h3>
         <p class="desc">O jogo do filme <em>O Segredo dos Animais</em> inteiro em português
            brasileiro: menus, falas e legendas, com acentos em tudo.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
         <a class="btn" href="https://github.com/geansmith1233211-afk/barnyard-ptbr-updates/releases/download/17.12.2026/Barnyard_PT-BR_17.12.2026.apk">
           Baixar o Barnyard
           <small>Versão 17.12.2026 · Android</small>
@@ -142,6 +148,7 @@
         <h3>MX Unleashed</h3>
         <p class="desc">O clássico de motocross rodando nativo no celular, com a interface
            toda em português e botões de toque na tela.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
         <a class="btn" href="https://github.com/geansmith1233211-afk/mx-unleashed-android/releases/latest/download/mx-unleashed-android.apk">
           Baixar o MX Unleashed
           <small>Sempre a versão mais nova · Android</small>
@@ -166,6 +173,7 @@
         <h3>Looney Tunes: Acme Arsenal PT-BR</h3>
         <p class="desc">Looney Tunes: Acme Arsenal traduzido para português brasileiro.
            Entre na aventura maluca do Pernalonga, do Patolino e da turma toda.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
         <a class="btn" href="https://seulink.net/Loney_tunes_PT-BR">
           Baixar o Looney Tunes
           <small>PS2 traduzido PT-BR</small>
@@ -182,6 +190,7 @@
         <h3>Billy &amp; Mandy PT-BR</h3>
         <p class="desc">Billy &amp; Mandy traduzido para português brasileiro.
            Entre nas batalhas malucas do Billy, da Mandy e do Puro Osso.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
         <a class="btn" href="https://seulink.net/Billy_e_mandy_PT-BR">
           Baixar o Billy &amp; Mandy
           <small>PS2 traduzido PT-BR</small>
@@ -198,6 +207,7 @@
         <h3>Madagascar 2 PT-BR</h3>
         <p class="desc">Madagascar 2 traduzido para português brasileiro.
            Ajude Alex, Marty, Glória e Melman na viagem de volta pra Nova York.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
         <a class="btn" href="https://seulink.net/Madagascar_Scape_Africa_PT-BRR">
           Baixar o Madagascar 2
           <small>PS2 traduzido PT-BR</small>
@@ -214,6 +224,7 @@
         <h3>Judge Dredd PT-BR</h3>
         <p class="desc">Judge Dredd traduzido para português brasileiro.
            Ajude o Juiz Dredd a proteger Mega-City One dos Juízes das Trevas.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
         <a class="btn" href="https://seulink.net/Judge_dread_PT-BR">
           Baixar o Judge Dredd
           <small>PS2 traduzido PT-BR</small>
@@ -232,5 +243,13 @@
   </footer>
 
 </div>
+<script>
+document.querySelectorAll('.card').forEach(function(card){
+  card.addEventListener('click',function(e){
+    if(e.target.closest('a')) return;
+    card.classList.toggle('expanded');
+  });
+});
+</script>
 </body>
 </html>
