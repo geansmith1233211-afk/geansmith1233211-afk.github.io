@@ -95,6 +95,20 @@
   .ps2 .feats li::before{ color:#f2c94c; }
   .ps2 .btn{ background:linear-gradient(180deg,#f02a30,#c40f18); box-shadow:0 10px 24px rgba(224,30,38,.35); }
   .card .art.cover{ aspect-ratio:3/4; object-fit:cover; object-position:top; }
+
+  /* PS2 compact cards */
+  .games.ps2-grid{ grid-template-columns:1fr; gap:12px; }
+  @media (min-width:760px){ .games.ps2-grid{ grid-template-columns:repeat(2,1fr); } }
+  .card.ps2{ display:flex; align-items:stretch; border-radius:16px; border-top:none; border-left:4px solid #1f9d55; }
+  .card.ps2 .art.cover{ width:84px; min-width:84px; height:auto; aspect-ratio:auto; object-fit:cover; object-position:top; }
+  .card.ps2 .body{ padding:10px 12px 12px; flex:1; min-width:0; display:flex; flex-direction:column; }
+  .card.ps2 .tag{ font-size:.62rem; padding:2px 8px; margin-bottom:6px; align-self:flex-start; }
+  .card.ps2 h3{ font-size:.98rem; margin-bottom:4px; }
+  .card.ps2 .desc{ font-size:.82rem; line-height:1.35; margin-bottom:8px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card.ps2 .btn{ margin-top:auto; padding:8px 10px; font-size:.88rem; border-radius:10px; }
+  .card.ps2 .btn small{ display:inline; font-size:.75rem; margin:0; }
+  .card.ps2 .credit{ margin-top:6px; font-size:.75rem; text-align:left; }
   footer{ text-align:center; color:var(--muted); margin-top:40px; font-size:.95rem; }
   footer a{ color:var(--text); font-weight:700; text-decoration:none; }
 </style>
@@ -194,19 +208,6 @@
         <h3>Looney Tunes: Acme Arsenal PT-BR</h3>
         <p class="desc">Looney Tunes: Acme Arsenal traduzido para português brasileiro.
            Entre na aventura maluca do Pernalonga, do Patolino e da turma toda.</p>
-        <ul class="feats">
-          <li>Menus e textos em português brasileiro</li>
-          <li>Abre direto em português</li>
-          <li>Legendas traduzidas, é só ligar nas opções</li>
-        </ul>
-        <div class="steps">
-          <strong>Como jogar</strong>
-          <ol>
-            <li>Baixa o arquivo abaixo.</li>
-            <li>Extrai com a senha: <b>Gean_Moura</b></li>
-            <li>Abre a ISO no emulador ou no PS2.</li>
-          </ol>
-        </div>
         <a class="btn" href="https://seulink.net/Loney_tunes_PT-BR">
           Baixar o Looney Tunes
           <small>PS2 traduzido PT-BR</small>
@@ -223,18 +224,6 @@
         <h3>Billy &amp; Mandy PT-BR</h3>
         <p class="desc">Billy &amp; Mandy traduzido para português brasileiro.
            Entre nas batalhas malucas do Billy, da Mandy e do Puro Osso.</p>
-        <ul class="feats">
-          <li>Menus e textos em português brasileiro</li>
-          <li>Abre direto em português</li>
-        </ul>
-        <div class="steps">
-          <strong>Como jogar</strong>
-          <ol>
-            <li>Baixa o arquivo abaixo.</li>
-            <li>Extrai com a senha: <b>Gean_Moura</b></li>
-            <li>Abre a ISO no emulador ou no PS2.</li>
-          </ol>
-        </div>
         <a class="btn" href="https://seulink.net/Billy_e_mandy_PT-BR">
           Baixar o Billy &amp; Mandy
           <small>PS2 traduzido PT-BR</small>
@@ -251,18 +240,6 @@
         <h3>Madagascar 2 PT-BR</h3>
         <p class="desc">Madagascar 2 traduzido para português brasileiro.
            Ajude Alex, Marty, Glória e Melman na viagem de volta pra Nova York.</p>
-        <ul class="feats">
-          <li>Menus e diálogos em português brasileiro</li>
-          <li>Abre direto em português</li>
-        </ul>
-        <div class="steps">
-          <strong>Como jogar</strong>
-          <ol>
-            <li>Baixa o arquivo abaixo.</li>
-            <li>Extrai com a senha: <b>Gean_Moura</b></li>
-            <li>Abre a ISO no emulador ou no PS2.</li>
-          </ol>
-        </div>
         <a class="btn" href="https://seulink.net/Madagascar_Scape_Africa_PT-BRR">
           Baixar o Madagascar 2
           <small>PS2 traduzido PT-BR</small>
@@ -279,19 +256,6 @@
         <h3>Judge Dredd PT-BR</h3>
         <p class="desc">Judge Dredd traduzido para português brasileiro.
            Ajude o Juiz Dredd a proteger Mega-City One dos Juízes das Trevas.</p>
-        <ul class="feats">
-          <li>Menus e textos em português brasileiro</li>
-          <li>Abre direto em português</li>
-          <li>Legendas traduzidas</li>
-        </ul>
-        <div class="steps">
-          <strong>Como jogar</strong>
-          <ol>
-            <li>Baixa o arquivo abaixo.</li>
-            <li>Extrai com a senha: <b>Gean_Moura</b></li>
-            <li>Abre a ISO no emulador ou no PS2.</li>
-          </ol>
-        </div>
         <a class="btn" href="https://seulink.net/Judge_dread_PT-BR">
           Baixar o Judge Dredd
           <small>PS2 traduzido PT-BR</small>
