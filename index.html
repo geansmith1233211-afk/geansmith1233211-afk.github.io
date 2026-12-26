@@ -48,19 +48,20 @@
   .section-head h2{ font-size:1.45rem; white-space:nowrap; }
   .section-head::after{ content:""; height:1px; flex:1; background:#33333f; }
   .section-head p{ color:var(--muted); font-size:.9rem; }
-  .games{ display:grid; gap:8px; grid-template-columns:repeat(4,1fr); align-items:start; }
+  .games{ display:grid; gap:12px; grid-template-columns:repeat(2,1fr); align-items:start; }
+  @media (min-width:700px){ .games{ grid-template-columns:repeat(4,1fr); } }
   .card{
     background:var(--card); border:1px solid #2b2b35; border-radius:14px;
     overflow:hidden; box-shadow:0 10px 24px rgba(0,0,0,.45);
   }
-  .card .art{ display:block; width:100%; height:auto; object-fit:contain; background:#111; }
+  .card .art{ display:block; width:100%; aspect-ratio:5/7; object-fit:contain; background:#111; }
   .card .body{ padding:5px 5px 6px; display:flex; flex-direction:column; }
   .tag{
-    display:inline-block; align-self:flex-start; font-size:.5rem; font-weight:700; letter-spacing:.1em;
+    display:inline-block; align-self:flex-start; font-size:.62rem; font-weight:700; letter-spacing:.1em;
     text-transform:uppercase; padding:1px 5px; border-radius:999px; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;
   }
-  .card h3{ font-size:.74rem; line-height:1.1; margin-bottom:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .card .desc{ display:none; color:var(--muted); margin-bottom:4px; font-size:.64rem; line-height:1.25; }
+  .card h3{ font-size:.95rem; line-height:1.1; margin-bottom:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card .desc{ display:none; color:var(--muted); margin-bottom:4px; font-size:.82rem; line-height:1.25; }
   .feats{ list-style:none; margin-bottom:12px; display:grid; gap:5px; font-size:.85rem; }
   .feats li{ padding-left:26px; position:relative; }
   .feats li::before{ content:"✓"; position:absolute; left:2px; font-weight:800; }
@@ -73,12 +74,12 @@
   .steps b{ color:var(--text); }
   .btn{
     display:block; text-align:center; text-decoration:none; color:#fff;
-    font-size:.66rem; font-weight:800; padding:5px 2px; border-radius:6px; line-height:1.1; margin-top:auto;
+    font-size:.9rem; font-weight:800; padding:5px 2px; border-radius:6px; line-height:1.1; margin-top:auto;
     transition:transform .12s ease, filter .12s ease;
   }
   .btn:active{ transform:scale(.98); }
   .btn small{ display:none; }
-  .credit{ text-align:center; color:var(--muted); font-size:.56rem; margin-top:4px; line-height:1.3; word-break:break-word; }
+  .credit{ text-align:center; color:var(--muted); font-size:.75rem; margin-top:4px; line-height:1.3; word-break:break-word; }
   .credit a{ color:var(--text); font-weight:700; text-decoration:none; }
   /* Barnyard identity: blue */
   .barnyard{ border-top:3px solid var(--barn-red); }
@@ -118,6 +119,24 @@
   }
   footer{ text-align:center; color:var(--muted); margin-top:40px; font-size:.95rem; }
   footer a{ color:var(--text); font-weight:700; text-decoration:none; }
+
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:34px; }
+  @media (min-width:700px){ .tiles{ grid-template-columns:repeat(3,1fr); } }
+  .tile{ background:#1a2030; color:#fff; border:2px solid #285a96; border-radius:18px; padding:12px; text-align:left; cursor:pointer; font:inherit; }
+  .tile:hover{ border-color:#1593ff; }
+  .tile b{ display:block; font-size:1.25rem; margin-top:10px; }
+  .tile small{ color:#6ec3ff; font-weight:700; }
+  .tile .sub{ display:block; color:var(--muted); font-size:.85rem; margin-top:2px; }
+  .thumbs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .thumbs img{ width:100%; aspect-ratio:5/6; object-fit:contain; background:#0d0d11; border-radius:10px; }
+  .thumbs.one{ grid-template-columns:1fr; }
+  .thumbs.one img{ aspect-ratio:5/4; }
+  .hidden{ display:none !important; }
+  .back{ background:none; border:0; color:#6ec3ff; font-weight:800; font-size:1.05rem; cursor:pointer; padding:6px 0; font-family:inherit; }
+  .cat-head{ margin:26px 0 16px; }
+  .cat-head h2{ font-size:1.6rem; }
+  .cat-head p{ color:var(--muted); }
+  .choose{ text-align:center; color:var(--muted); margin-top:30px; font-size:1.05rem; }
 </style>
 </head>
 <body>
@@ -136,11 +155,146 @@
     </div>
   </header>
 
-  <main>
-    <section class="section" id="android">
-      <div class="section-head"><h2>📱 Android</h2><p>Portes pra celular</p></div>
-      <div class="games android-grid">
-
+    <main>
+    <p class="choose">Escolha um gênero pra ver os jogos 👇</p>
+    <div class="tiles" id="home">
+      <button class="tile" onclick="openCat('acao')"><span class="thumbs"><img src="assets/judge-dredd.webp?v=20261222" alt=""><img src="assets/24-the-game.webp?v=20261222" alt=""></span><b>🔫 Ação</b><small>5 jogos ›</small><span class="sub">Tiro, furtivo e combate</span></button>
+      <button class="tile" onclick="openCat('aventura')"><span class="thumbs"><img src="assets/tomb-raider-legend.webp?v=20261222" alt=""><img src="assets/madagascar2.webp?v=20261222" alt=""></span><b>🌳 Aventura</b><small>4 jogos ›</small><span class="sub">Explorar e viver a história</span></button>
+      <button class="tile" onclick="openCat('plataforma')"><span class="thumbs"><img src="assets/looney-tunes.webp?v=20261222" alt=""><img src="assets/bob-esponja.webp?v=20261223" alt=""></span><b>🕹️ Plataforma</b><small>4 jogos ›</small><span class="sub">Pular, correr e passar de fase</span></button>
+      <button class="tile" onclick="openCat('luta')"><span class="thumbs one"><img src="assets/billy-mandy.webp?v=20261222" alt=""></span><b>👊 Luta</b><small>1 jogo ›</small><span class="sub">Batalha em arena</span></button>
+      <button class="tile" onclick="openCat('esporte')"><span class="thumbs one"><img src="assets/captain-tsubasa.webp?v=20261223" alt=""></span><b>⚽ Esporte</b><small>1 jogo ›</small><span class="sub">Futebol</span></button>
+      <button class="tile" onclick="openCat('corrida')"><span class="thumbs one"><img src="assets/mx-unleashed.jpg" alt=""></span><b>🏍️ Corrida</b><small>1 jogo ›</small><span class="sub">Motocross</span></button>
+    </div>
+    <section class="cat hidden" id="cat-acao">
+      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
+      <div class="cat-head"><h2>🔫 Ação</h2><p>Tiro, furtivo e combate</p></div>
+      <div class="games">
+    <!-- JUDGE DREDD -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/judge-dredd.webp?v=20261222" alt="Capa do Judge Dredd de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Judge Dredd PT-BR</h3>
+        <p class="desc">Judge Dredd traduzido para português brasileiro.
+           Ajude o Juiz Dredd a proteger Mega-City One dos Juízes das Trevas.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Judge_dread_PT-BR">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- 24 THE GAME -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/24-the-game.webp?v=20261222" alt="Capa do 24 The Game de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>24 The Game PT-BR</h3>
+        <p class="desc">24 The Game traduzido para português brasileiro.
+           Viva um dia na pele de Jack Bauer na unidade antiterrorismo.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/24H_The_game">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- RESERVOIR DOGS -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/reservoir-dogs.webp?v=20261222" alt="Capa do Reservoir Dogs de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Reservoir Dogs PT-BR</h3>
+        <p class="desc">Reservoir Dogs traduzido para português brasileiro.
+           Reviva o assalto que deu errado e descubra o infiltrado.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Resevoir_Dogs">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- TRANSFORMERS THE GAME -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/transformers.webp?v=20261222" alt="Capa do Transformers The Game de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Transformers The Game PT-BR</h3>
+        <p class="desc">Transformers The Game traduzido para português brasileiro.
+           Autobots e Decepticons em guerra pelo AllSpark na Terra.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Transformers_The_Game">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- SPLINTER CELL -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/splinter-cell.webp?v=20261222" alt="Capa do Splinter Cell Double Agent de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Splinter Cell Double Agent PT-BR</h3>
+        <p class="desc">Splinter Cell: Double Agent traduzido para português brasileiro.
+           Seja Sam Fisher e se infiltre no grupo terrorista John Brown's Army, equilibrando a confiança dos dois lados sem ser descoberto.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Splinter_Cell">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+      </div>
+    </section>
+    <section class="cat hidden" id="cat-aventura">
+      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
+      <div class="cat-head"><h2>🌳 Aventura</h2><p>Explorar e viver a história</p></div>
+      <div class="games">
+    <!-- TOMB RAIDER LEGEND -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/tomb-raider-legend.webp?v=20261222" alt="Capa do Tomb Raider Legend de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Tomb Raider Legend PT-BR</h3>
+        <p class="desc">Tomb Raider Legend traduzido para português brasileiro.
+           Acompanhe Lara Croft na busca pelos fragmentos da Excalibur.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Tomb_Rider_PT-BRR">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- MADAGASCAR 2 -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/madagascar2.webp?v=20261222" alt="Capa do Madagascar 2 de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Madagascar 2 PT-BR</h3>
+        <p class="desc">Madagascar 2 traduzido para português brasileiro.
+           Ajude Alex, Marty, Glória e Melman na viagem de volta pra Nova York.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Madagascar_Scape_Africa_PT-BRR">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- BEE MOVIE -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/bee-movie.webp?v=20261225" alt="Capa do Bee Movie de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Bee Movie PT-BR</h3>
+        <p class="desc">Bee Movie: O Filme traduzido para português brasileiro.
+           Acompanhe Barry, a abelha, fora da colmeia: ele descobre o mundo dos humanos, faz amizade com Vanessa e resolve processar a humanidade por roubar o mel das abelhas.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Bee_Movi_PT-BR">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
     <!-- BARNYARD -->
     <section class="card barnyard">
       <img class="art" src="assets/barnyard.png" alt="Ícone do Barnyard: a vaca Otis na frente do celeiro">
@@ -157,7 +311,120 @@
           <a href="https://instagram.com/gean.xt77" target="_blank" rel="noopener">Instagram @gean.xt77</a></p>
       </div>
     </section>
-
+      </div>
+    </section>
+    <section class="cat hidden" id="cat-plataforma">
+      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
+      <div class="cat-head"><h2>🕹️ Plataforma</h2><p>Pular, correr e passar de fase</p></div>
+      <div class="games">
+    <!-- LOONEY TUNES: ACME ARSENAL -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/looney-tunes.webp?v=20261222" alt="Capa do Looney Tunes: Acme Arsenal de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Looney Tunes: Acme Arsenal PT-BR</h3>
+        <p class="desc">Looney Tunes: Acme Arsenal traduzido para português brasileiro.
+           Entre na aventura maluca do Pernalonga, do Patolino e da turma toda.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Loney_tunes_PT-BR">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- BOB ESPONJA -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/bob-esponja.webp?v=20261223" alt="Capa do Bob Esponja O Filme de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Bob Esponja O Filme PT-BR</h3>
+        <p class="desc">Bob Esponja: O Filme traduzido para português brasileiro.
+           Acompanhe Bob Esponja e Patrick na viagem até Shell City para recuperar a coroa do Rei Netuno e salvar a Fenda do Biquíni.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Bob_Sponja_O_Filme">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- PICA-PAU -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/pica-pau.webp?v=20261223b" alt="Capa do Pica-Pau de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Pica-Pau PT-BR</h3>
+        <p class="desc">Pica-Pau traduzido para português brasileiro.
+           Ajude o Pica-Pau a escapar do Parque do Zeca Urubu, explorando as fases e coletando itens pelo caminho.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Pica_pau">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+    <!-- OS SEM-FLORESTA -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/os-sem-floresta.webp?v=20261226" alt="Capa do Os Sem-Floresta de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Os Sem-Floresta PT-BR</h3>
+        <p class="desc">Os Sem-Floresta traduzido para português brasileiro.
+           Ajude os animais a atravessar a cerca viva e invadir o condomínio atrás de comida.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Os_Sem_Florestas">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+      </div>
+    </section>
+    <section class="cat hidden" id="cat-luta">
+      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
+      <div class="cat-head"><h2>👊 Luta</h2><p>Batalha em arena</p></div>
+      <div class="games">
+    <!-- BILLY & MANDY -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/billy-mandy.webp?v=20261222" alt="Capa do Billy &amp; Mandy de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Billy &amp; Mandy PT-BR</h3>
+        <p class="desc">Billy &amp; Mandy traduzido para português brasileiro.
+           Entre nas batalhas malucas do Billy, da Mandy e do Puro Osso.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Billy_e_mandy_PT-BR">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+      </div>
+    </section>
+    <section class="cat hidden" id="cat-esporte">
+      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
+      <div class="cat-head"><h2>⚽ Esporte</h2><p>Futebol</p></div>
+      <div class="games">
+    <!-- CAPTAIN TSUBASA -->
+    <section class="card ps2">
+      <img class="art cover" src="assets/captain-tsubasa.webp?v=20261223" alt="Capa do Captain Tsubasa de PS2 traduzido PT-BR">
+      <div class="body">
+        <span class="tag">Tradução PT-BR · PS2</span>
+        <h3>Captain Tsubasa PT-BR</h3>
+        <p class="desc">Captain Tsubasa traduzido para português brasileiro.
+           Reviva a jornada de Tsubasa Ozora e da seleção juvenil do Japão rumo ao topo do mundo.</p>
+        <p class="more">Toque no card pra ver mais ▾</p>
+        <a class="btn" href="https://seulink.net/Captain_Tsubasa">Baixar
+          <small>PS2 traduzido PT-BR</small>
+        </a>
+        <p class="credit">Senha para extrair: Gean_Moura</p>
+      </div>
+    </section>
+      </div>
+    </section>
+    <section class="cat hidden" id="cat-corrida">
+      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
+      <div class="cat-head"><h2>🏍️ Corrida</h2><p>Motocross</p></div>
+      <div class="games">
     <!-- MX UNLEASHED -->
     <section class="card mx">
       <img class="art" src="assets/mx-unleashed.jpg" alt="Arte do MX Unleashed: piloto de motocross de vermelho empinando a moto">
@@ -174,239 +441,6 @@
           <a href="https://instagram.com/gm_traducoes" target="_blank" rel="noopener">Instagram @gm_traducoes</a></p>
       </div>
     </section>
-
-      </div>
-    </section>
-
-    <section class="section" id="ps2">
-      <div class="section-head"><h2>🎮 PS2 Traduzido</h2><p>ISO em português</p></div>
-      <div class="games ps2-grid">
-
-    <!-- LOONEY TUNES: ACME ARSENAL -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/looney-tunes.webp?v=20261222" alt="Capa do Looney Tunes: Acme Arsenal de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Looney Tunes: Acme Arsenal PT-BR</h3>
-        <p class="desc">Looney Tunes: Acme Arsenal traduzido para português brasileiro.
-           Entre na aventura maluca do Pernalonga, do Patolino e da turma toda.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Loney_tunes_PT-BR">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- BILLY & MANDY -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/billy-mandy.webp?v=20261222" alt="Capa do Billy &amp; Mandy de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Billy &amp; Mandy PT-BR</h3>
-        <p class="desc">Billy &amp; Mandy traduzido para português brasileiro.
-           Entre nas batalhas malucas do Billy, da Mandy e do Puro Osso.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Billy_e_mandy_PT-BR">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- MADAGASCAR 2 -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/madagascar2.webp?v=20261222" alt="Capa do Madagascar 2 de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Madagascar 2 PT-BR</h3>
-        <p class="desc">Madagascar 2 traduzido para português brasileiro.
-           Ajude Alex, Marty, Glória e Melman na viagem de volta pra Nova York.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Madagascar_Scape_Africa_PT-BRR">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- JUDGE DREDD -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/judge-dredd.webp?v=20261222" alt="Capa do Judge Dredd de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Judge Dredd PT-BR</h3>
-        <p class="desc">Judge Dredd traduzido para português brasileiro.
-           Ajude o Juiz Dredd a proteger Mega-City One dos Juízes das Trevas.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Judge_dread_PT-BR">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- TOMB RAIDER LEGEND -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/tomb-raider-legend.webp?v=20261222" alt="Capa do Tomb Raider Legend de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Tomb Raider Legend PT-BR</h3>
-        <p class="desc">Tomb Raider Legend traduzido para português brasileiro.
-           Acompanhe Lara Croft na busca pelos fragmentos da Excalibur.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Tomb_Rider_PT-BRR">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- 24 THE GAME -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/24-the-game.webp?v=20261222" alt="Capa do 24 The Game de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>24 The Game PT-BR</h3>
-        <p class="desc">24 The Game traduzido para português brasileiro.
-           Viva um dia na pele de Jack Bauer na unidade antiterrorismo.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/24H_The_game">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- TRANSFORMERS THE GAME -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/transformers.webp?v=20261222" alt="Capa do Transformers The Game de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Transformers The Game PT-BR</h3>
-        <p class="desc">Transformers The Game traduzido para português brasileiro.
-           Autobots e Decepticons em guerra pelo AllSpark na Terra.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Transformers_The_Game">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- RESERVOIR DOGS -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/reservoir-dogs.webp?v=20261222" alt="Capa do Reservoir Dogs de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Reservoir Dogs PT-BR</h3>
-        <p class="desc">Reservoir Dogs traduzido para português brasileiro.
-           Reviva o assalto que deu errado e descubra o infiltrado.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Resevoir_Dogs">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- SPLINTER CELL -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/splinter-cell.webp?v=20261222" alt="Capa do Splinter Cell Double Agent de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Splinter Cell Double Agent PT-BR</h3>
-        <p class="desc">Splinter Cell: Double Agent traduzido para português brasileiro.
-           Seja Sam Fisher e se infiltre no grupo terrorista John Brown's Army, equilibrando a confiança dos dois lados sem ser descoberto.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Splinter_Cell">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- CAPTAIN TSUBASA -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/captain-tsubasa.webp?v=20261223" alt="Capa do Captain Tsubasa de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Captain Tsubasa PT-BR</h3>
-        <p class="desc">Captain Tsubasa traduzido para português brasileiro.
-           Reviva a jornada de Tsubasa Ozora e da seleção juvenil do Japão rumo ao topo do mundo.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Captain_Tsubasa">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- BOB ESPONJA -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/bob-esponja.webp?v=20261223" alt="Capa do Bob Esponja O Filme de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Bob Esponja O Filme PT-BR</h3>
-        <p class="desc">Bob Esponja: O Filme traduzido para português brasileiro.
-           Acompanhe Bob Esponja e Patrick na viagem até Shell City para recuperar a coroa do Rei Netuno e salvar a Fenda do Biquíni.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Bob_Sponja_O_Filme">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- PICA-PAU -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/pica-pau.webp?v=20261223b" alt="Capa do Pica-Pau de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Pica-Pau PT-BR</h3>
-        <p class="desc">Pica-Pau traduzido para português brasileiro.
-           Ajude o Pica-Pau a escapar do Parque do Zeca Urubu, explorando as fases e coletando itens pelo caminho.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Pica_pau">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-    <!-- BEE MOVIE -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/bee-movie.webp?v=20261225" alt="Capa do Bee Movie de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Bee Movie PT-BR</h3>
-        <p class="desc">Bee Movie: O Filme traduzido para português brasileiro.
-           Acompanhe Barry, a abelha, fora da colmeia: ele descobre o mundo dos humanos, faz amizade com Vanessa e resolve processar a humanidade por roubar o mel das abelhas.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Bee_Movi_PT-BR">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
-
-    <!-- OS SEM-FLORESTA -->
-    <section class="card ps2">
-      <img class="art cover" src="assets/os-sem-floresta.webp?v=20261226" alt="Capa do Os Sem-Floresta de PS2 traduzido PT-BR">
-      <div class="body">
-        <span class="tag">Tradução PT-BR · PS2</span>
-        <h3>Os Sem-Floresta PT-BR</h3>
-        <p class="desc">Os Sem-Floresta traduzido para português brasileiro.
-           Ajude os animais a atravessar a cerca viva e invadir o condomínio atrás de comida.</p>
-        <p class="more">Toque no card pra ver mais ▾</p>
-        <a class="btn" href="https://seulink.net/Os_Sem_Florestas">Baixar
-          <small>PS2 traduzido PT-BR</small>
-        </a>
-        <p class="credit">Senha para extrair: Gean_Moura</p>
-      </div>
-    </section>
-
       </div>
     </section>
   </main>
@@ -419,6 +453,19 @@
 
 </div>
 <script>
+function openCat(id){
+  document.getElementById('home').classList.add('hidden');
+  document.querySelector('.choose').classList.add('hidden');
+  document.querySelectorAll('.cat').forEach(function(s){ s.classList.add('hidden'); });
+  document.getElementById('cat-'+id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function goHome(){
+  document.querySelectorAll('.cat').forEach(function(s){ s.classList.add('hidden'); });
+  document.getElementById('home').classList.remove('hidden');
+  document.querySelector('.choose').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
 document.querySelectorAll('.card').forEach(function(card){
   card.addEventListener('click',function(e){
     if(e.target.closest('a')) return;
