@@ -146,21 +146,18 @@
   footer{ text-align:center; color:var(--muted); margin-top:40px; font-size:.95rem; }
   footer a{ color:var(--text); font-weight:700; text-decoration:none; }
 
-  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
-  @media (min-width:700px){ .tiles{ grid-template-columns:repeat(3,1fr); } }
-  .tile{ border:0; border-radius:22px; padding:16px 14px 14px; color:#fff; font:inherit; text-align:left; cursor:pointer; overflow:hidden; box-shadow:0 14px 30px rgba(0,0,0,.5); background:linear-gradient(160deg,var(--c1),var(--c2)); transition:transform .12s ease, filter .12s ease; }
-  .tile:active{ transform:scale(.98); }
-  .tile .ic{ font-size:2rem; display:block; }
-  .tile b{ font-size:1.5rem; font-weight:800; display:block; line-height:1.1; margin-top:4px; text-shadow:0 2px 8px rgba(0,0,0,.35); }
-  .tile small{ font-weight:700; opacity:.92; font-size:.9rem; }
-  .strip{ display:flex; gap:8px; margin-top:14px; align-items:flex-end; }
-  .strip img{ height:104px; max-width:47%; aspect-ratio:5/7; object-fit:contain; border-radius:8px; box-shadow:0 -6px 18px rgba(0,0,0,.35); }
-  .hidden{ display:none !important; }
-  .back{ background:none; border:0; color:#6ec3ff; font-weight:800; font-size:1.05rem; cursor:pointer; padding:6px 0; font-family:inherit; }
-  .cat-head{ margin:26px 0 16px; }
-  .cat-head h2{ font-size:1.6rem; }
-  .cat-head p{ color:var(--muted); }
-  .choose{ text-align:center; color:var(--muted); margin-top:30px; font-size:1.05rem; }
+  .cat{ margin-top:34px; }
+  .cat-head{ margin:0 0 14px; }
+  .cat-head h2{
+    font-size:1.5rem; font-weight:800; line-height:1.2;
+    border-left:6px solid var(--c); padding-left:12px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .cat-head h2 small{
+    font-size:.82rem; font-weight:700; background:#26262f; border:1px solid #3a3a48;
+    color:#dbeafe; padding:3px 12px; border-radius:999px;
+  }
+  .choose{ text-align:center; color:#c9c9d4; margin-top:30px; font-size:1.05rem; font-weight:600; }
 </style>
 </head>
 <body>
@@ -168,7 +165,7 @@
 
   <header>
     <img class="logo" src="assets/gm-traducoes-logo.png?v=20261222b" alt="Logo da GM Traduções">
-    <span class="kicker">Android · PS2 · Download direto</span>
+    <span class="kicker">PS2 · Android · Download direto</span>
     <h1><span class="grad">GM Traduções</span></h1>
     <p><strong>Jogos traduzidos em português brasileiro.</strong> Jogos clássicos rodando no celular,
        traduzidos e adaptados por Gean Moura. Baixa o aplicativo, abre e os dados
@@ -190,18 +187,9 @@
   </header>
 
     <main>
-    <p class="choose">Escolha um gênero pra ver os jogos 👇</p>
-    <div class="tiles" id="home">
-      <button class="tile" style="--c1:#ff4757;--c2:#8e1428" onclick="openCat('acao')"><span class="ic">🔫</span><b>Ação</b><small>5 jogos · Tiro, furtivo e combate</small><span class="strip"><img src="assets/judge-dredd.webp?v=20261222" alt=""><img src="assets/24-the-game.webp?v=20261222" alt=""></span></button>
-      <button class="tile" style="--c1:#2ed573;--c2:#0c6b3a" onclick="openCat('aventura')"><span class="ic">🌳</span><b>Aventura</b><small>4 jogos · Explorar e viver a história</small><span class="strip"><img src="assets/tomb-raider-legend.webp?v=20261222" alt=""><img src="assets/madagascar2.webp?v=20261222" alt=""></span></button>
-      <button class="tile" style="--c1:#ffa502;--c2:#9a4d00" onclick="openCat('plataforma')"><span class="ic">🕹️</span><b>Plataforma</b><small>4 jogos · Pular, correr e passar de fase</small><span class="strip"><img src="assets/looney-tunes.webp?v=20261222" alt=""><img src="assets/bob-esponja.webp?v=20261223" alt=""></span></button>
-      <button class="tile" style="--c1:#eccc68;--c2:#8a6d1a" onclick="openCat('luta')"><span class="ic">👊</span><b>Luta</b><small>1 jogo · Batalha em arena</small><span class="strip"><img src="assets/billy-mandy.webp?v=20261222" alt=""></span></button>
-      <button class="tile" style="--c1:#1e90ff;--c2:#0b3f8a" onclick="openCat('esporte')"><span class="ic">⚽</span><b>Esporte</b><small>1 jogo · Futebol</small><span class="strip"><img src="assets/captain-tsubasa.webp?v=20261223" alt=""></span></button>
-      <button class="tile" style="--c1:#ff6b81;--c2:#7d1f3d" onclick="openCat('corrida')"><span class="ic">🏍️</span><b>Corrida</b><small>1 jogo · Motocross</small><span class="strip"><img src="assets/mx-unleashed.jpg" alt=""></span></button>
-    </div>
-    <section class="cat hidden" id="cat-acao">
-      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
-      <div class="cat-head"><h2>🔫 Ação</h2><p>Tiro, furtivo e combate</p></div>
+    <p class="choose">Jogos por gênero, na sequência 👇</p>
+    <section class="cat" id="cat-acao" style="--c:#ff4757">
+      <div class="cat-head"><h2>Ação <small>5 jogos</small></h2></div>
       <div class="games">
     <!-- JUDGE DREDD -->
     <section class="card ps2">
@@ -280,9 +268,8 @@
     </section>
       </div>
     </section>
-    <section class="cat hidden" id="cat-aventura">
-      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
-      <div class="cat-head"><h2>🌳 Aventura</h2><p>Explorar e viver a história</p></div>
+    <section class="cat" id="cat-aventura" style="--c:#2ed573">
+      <div class="cat-head"><h2>Aventura <small>4 jogos</small></h2></div>
       <div class="games">
     <!-- TOMB RAIDER LEGEND -->
     <section class="card ps2">
@@ -347,9 +334,8 @@
     </section>
       </div>
     </section>
-    <section class="cat hidden" id="cat-plataforma">
-      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
-      <div class="cat-head"><h2>🕹️ Plataforma</h2><p>Pular, correr e passar de fase</p></div>
+    <section class="cat" id="cat-plataforma" style="--c:#ffa502">
+      <div class="cat-head"><h2>Plataforma <small>4 jogos</small></h2></div>
       <div class="games">
     <!-- LOONEY TUNES: ACME ARSENAL -->
     <section class="card ps2">
@@ -413,9 +399,8 @@
     </section>
       </div>
     </section>
-    <section class="cat hidden" id="cat-luta">
-      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
-      <div class="cat-head"><h2>👊 Luta</h2><p>Batalha em arena</p></div>
+    <section class="cat" id="cat-luta" style="--c:#eccc68">
+      <div class="cat-head"><h2>Luta <small>1 jogo</small></h2></div>
       <div class="games">
     <!-- BILLY & MANDY -->
     <section class="card ps2">
@@ -434,9 +419,8 @@
     </section>
       </div>
     </section>
-    <section class="cat hidden" id="cat-esporte">
-      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
-      <div class="cat-head"><h2>⚽ Esporte</h2><p>Futebol</p></div>
+    <section class="cat" id="cat-esporte" style="--c:#1e90ff">
+      <div class="cat-head"><h2>Esporte <small>1 jogo</small></h2></div>
       <div class="games">
     <!-- CAPTAIN TSUBASA -->
     <section class="card ps2">
@@ -455,9 +439,8 @@
     </section>
       </div>
     </section>
-    <section class="cat hidden" id="cat-corrida">
-      <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
-      <div class="cat-head"><h2>🏍️ Corrida</h2><p>Motocross</p></div>
+    <section class="cat" id="cat-corrida" style="--c:#ff6b81">
+      <div class="cat-head"><h2>Corrida <small>1 jogo</small></h2></div>
       <div class="games">
     <!-- MX UNLEASHED -->
     <section class="card mx">
@@ -488,19 +471,6 @@
 
 </div>
 <script>
-function openCat(id){
-  document.getElementById('home').classList.add('hidden');
-  document.querySelector('.choose').classList.add('hidden');
-  document.querySelectorAll('.cat').forEach(function(s){ s.classList.add('hidden'); });
-  document.getElementById('cat-'+id).classList.remove('hidden');
-  window.scrollTo(0,0);
-}
-function goHome(){
-  document.querySelectorAll('.cat').forEach(function(s){ s.classList.add('hidden'); });
-  document.getElementById('home').classList.remove('hidden');
-  document.querySelector('.choose').classList.remove('hidden');
-  window.scrollTo(0,0);
-}
 document.querySelectorAll('.card').forEach(function(card){
   card.addEventListener('click',function(e){
     if(e.target.closest('a')) return;
