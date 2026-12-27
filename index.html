@@ -146,17 +146,15 @@
   footer{ text-align:center; color:var(--muted); margin-top:40px; font-size:.95rem; }
   footer a{ color:var(--text); font-weight:700; text-decoration:none; }
 
-  .tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:34px; }
-  @media (min-width:700px){ .tiles{ grid-template-columns:repeat(6,1fr); } }
-  .tile{ background:#1a2030; color:#fff; border:2px solid #285a96; border-radius:14px; padding:8px; text-align:left; cursor:pointer; font:inherit; }
-  .tile:hover{ border-color:#1593ff; }
-  .tile b{ display:block; font-size:.95rem; margin-top:6px; }
-  .tile small{ color:#6ec3ff; font-weight:700; }
-  .tile .sub{ display:block; color:var(--muted); font-size:.85rem; margin-top:2px; }
-  .thumbs{ display:grid; grid-template-columns:1fr 1fr; gap:4px; }
-  .thumbs img{ width:100%; aspect-ratio:5/6; object-fit:contain; background:#0d0d11; border-radius:10px; }
-  .thumbs.one{ grid-template-columns:1fr; }
-  .thumbs.one img{ aspect-ratio:5/4; }
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
+  @media (min-width:700px){ .tiles{ grid-template-columns:repeat(3,1fr); } }
+  .tile{ border:0; border-radius:22px; padding:16px 14px 14px; color:#fff; font:inherit; text-align:left; cursor:pointer; overflow:hidden; box-shadow:0 14px 30px rgba(0,0,0,.5); background:linear-gradient(160deg,var(--c1),var(--c2)); transition:transform .12s ease, filter .12s ease; }
+  .tile:active{ transform:scale(.98); }
+  .tile .ic{ font-size:2rem; display:block; }
+  .tile b{ font-size:1.5rem; font-weight:800; display:block; line-height:1.1; margin-top:4px; text-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .tile small{ font-weight:700; opacity:.92; font-size:.9rem; }
+  .strip{ display:flex; gap:8px; margin-top:14px; align-items:flex-end; }
+  .strip img{ height:104px; max-width:47%; aspect-ratio:5/7; object-fit:contain; border-radius:8px; box-shadow:0 -6px 18px rgba(0,0,0,.35); }
   .hidden{ display:none !important; }
   .back{ background:none; border:0; color:#6ec3ff; font-weight:800; font-size:1.05rem; cursor:pointer; padding:6px 0; font-family:inherit; }
   .cat-head{ margin:26px 0 16px; }
@@ -194,12 +192,12 @@
     <main>
     <p class="choose">Escolha um gênero pra ver os jogos 👇</p>
     <div class="tiles" id="home">
-      <button class="tile" onclick="openCat('acao')"><span class="thumbs"><img src="assets/judge-dredd.webp?v=20261222" alt=""><img src="assets/24-the-game.webp?v=20261222" alt=""></span><b>🔫 Ação</b><small>5 jogos ›</small><span class="sub">Tiro, furtivo e combate</span></button>
-      <button class="tile" onclick="openCat('aventura')"><span class="thumbs"><img src="assets/tomb-raider-legend.webp?v=20261222" alt=""><img src="assets/madagascar2.webp?v=20261222" alt=""></span><b>🌳 Aventura</b><small>4 jogos ›</small><span class="sub">Explorar e viver a história</span></button>
-      <button class="tile" onclick="openCat('plataforma')"><span class="thumbs"><img src="assets/looney-tunes.webp?v=20261222" alt=""><img src="assets/bob-esponja.webp?v=20261223" alt=""></span><b>🕹️ Plataforma</b><small>4 jogos ›</small><span class="sub">Pular, correr e passar de fase</span></button>
-      <button class="tile" onclick="openCat('luta')"><span class="thumbs one"><img src="assets/billy-mandy.webp?v=20261222" alt=""></span><b>👊 Luta</b><small>1 jogo ›</small><span class="sub">Batalha em arena</span></button>
-      <button class="tile" onclick="openCat('esporte')"><span class="thumbs one"><img src="assets/captain-tsubasa.webp?v=20261223" alt=""></span><b>⚽ Esporte</b><small>1 jogo ›</small><span class="sub">Futebol</span></button>
-      <button class="tile" onclick="openCat('corrida')"><span class="thumbs one"><img src="assets/mx-unleashed.jpg" alt=""></span><b>🏍️ Corrida</b><small>1 jogo ›</small><span class="sub">Motocross</span></button>
+      <button class="tile" style="--c1:#ff4757;--c2:#8e1428" onclick="openCat('acao')"><span class="ic">🔫</span><b>Ação</b><small>5 jogos · Tiro, furtivo e combate</small><span class="strip"><img src="assets/judge-dredd.webp?v=20261222" alt=""><img src="assets/24-the-game.webp?v=20261222" alt=""></span></button>
+      <button class="tile" style="--c1:#2ed573;--c2:#0c6b3a" onclick="openCat('aventura')"><span class="ic">🌳</span><b>Aventura</b><small>4 jogos · Explorar e viver a história</small><span class="strip"><img src="assets/tomb-raider-legend.webp?v=20261222" alt=""><img src="assets/madagascar2.webp?v=20261222" alt=""></span></button>
+      <button class="tile" style="--c1:#ffa502;--c2:#9a4d00" onclick="openCat('plataforma')"><span class="ic">🕹️</span><b>Plataforma</b><small>4 jogos · Pular, correr e passar de fase</small><span class="strip"><img src="assets/looney-tunes.webp?v=20261222" alt=""><img src="assets/bob-esponja.webp?v=20261223" alt=""></span></button>
+      <button class="tile" style="--c1:#eccc68;--c2:#8a6d1a" onclick="openCat('luta')"><span class="ic">👊</span><b>Luta</b><small>1 jogo · Batalha em arena</small><span class="strip"><img src="assets/billy-mandy.webp?v=20261222" alt=""></span></button>
+      <button class="tile" style="--c1:#1e90ff;--c2:#0b3f8a" onclick="openCat('esporte')"><span class="ic">⚽</span><b>Esporte</b><small>1 jogo · Futebol</small><span class="strip"><img src="assets/captain-tsubasa.webp?v=20261223" alt=""></span></button>
+      <button class="tile" style="--c1:#ff6b81;--c2:#7d1f3d" onclick="openCat('corrida')"><span class="ic">🏍️</span><b>Corrida</b><small>1 jogo · Motocross</small><span class="strip"><img src="assets/mx-unleashed.jpg" alt=""></span></button>
     </div>
     <section class="cat hidden" id="cat-acao">
       <button class="back" onclick="goHome()">‹ Voltar pras categorias</button>
