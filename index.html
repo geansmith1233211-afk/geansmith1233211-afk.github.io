@@ -158,6 +158,24 @@
     color:#dbeafe; padding:3px 12px; border-radius:999px;
   }
   .choose{ text-align:center; color:#c9c9d4; margin-top:30px; font-size:1.05rem; font-weight:600; }
+  .donate{
+    margin-top:42px; text-align:center; background:rgba(21,147,255,.08);
+    border:1px solid rgba(21,147,255,.35); border-radius:16px; padding:22px 18px;
+  }
+  .donate h2{ font-size:1.25rem; margin-bottom:6px; }
+  .donate p{ color:var(--muted); font-size:.95rem; }
+  .donate .pix-key{
+    display:inline-block; margin-top:12px; padding:10px 16px; border-radius:10px;
+    background:#101014; border:1px solid #33333f; color:var(--text);
+    font-size:1.05rem; font-weight:700; letter-spacing:.02em;
+    user-select:all; -webkit-user-select:all; word-break:break-all;
+  }
+  .donate .pix-copy{
+    display:block; margin:12px auto 0; padding:9px 20px; border:0; border-radius:999px;
+    background:linear-gradient(180deg,#1593ff,#0057c8); color:#fff;
+    font-size:.95rem; font-weight:800; cursor:pointer;
+  }
+  .donate .pix-copy:active{ transform:scale(.98); }
 </style>
 </head>
 <body>
@@ -492,6 +510,13 @@
     </section>
   </main>
 
+  <section class="donate" aria-label="Doação via Pix">
+    <h2>Quer apoiar o GM Traduções? Doação via Pix</h2>
+    <p>Se quiser ajudar o projeto, qualquer valor é bem-vindo. Chave Pix (celular):</p>
+    <span class="pix-key" id="pix-key">+5584921485301</span>
+    <button class="pix-copy" type="button" id="pix-copy">Copiar chave Pix</button>
+  </section>
+
   <footer>
     <p><strong>GM Traduções</strong> — jogos traduzidos PT-BR · por Gean Moura ·
        <a href="https://instagram.com/gm_traducoes" target="_blank" rel="noopener">@gm_traducoes</a> ·
@@ -507,6 +532,16 @@ document.querySelectorAll('.card').forEach(function(card){
     card.classList.toggle('expanded');
   });
 });
+var pixBtn=document.getElementById('pix-copy');
+if(pixBtn){
+  pixBtn.addEventListener('click',function(){
+    var key=document.getElementById('pix-key').textContent.trim();
+    function done(){ pixBtn.textContent='Chave copiada!'; setTimeout(function(){ pixBtn.textContent='Copiar chave Pix'; },2000); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(key).then(done).catch(done);
+    }else{ done(); }
+  });
+}
 </script>
 </body>
 </html>
