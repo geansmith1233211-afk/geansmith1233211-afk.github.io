@@ -91,8 +91,7 @@
         '<button type="button" class="ped-link" id="ped-logout">Sair</button></div>' +
         '<form id="ped-form">' +
         '<label>Nome do jogo<input name="game" required maxlength="80" placeholder="Ex.: The Chronicles of Narnia"></label>' +
-        '<label>Console<select name="console">' +
-        "<option>PS2</option><option>Android</option><option>PC</option><option>Outro</option></select></label>" +
+        '<p class="ped-muted">Console: <strong>PlayStation 2</strong></p>' +
         '<label>Recado pro Gean (opcional)<input name="note" maxlength="160" placeholder="Por que esse jogo merece tradução?"></label>' +
         '<button type="submit" class="ped-btn">Enviar pedido</button>' +
         "</form>" +
@@ -158,6 +157,8 @@
       case "auth/user-not-found": return "E-mail ou senha errados.";
       case "auth/weak-password": return "Senha precisa de pelo menos 6 caracteres.";
       case "auth/invalid-email": return "Esse e-mail não parece válido.";
+      case "auth/unauthorized-domain":
+        return "O domínio do site ainda precisa ser autorizado no Firebase pelo Gean.";
       case "auth/account-exists-with-different-credential":
         return "Esse e-mail já tem conta com senha. Entra com e-mail e senha.";
       default: return "Algo deu errado. Tenta de novo já já.";
@@ -172,8 +173,19 @@
       var st = STATUS[r.status] || STATUS.aguardando;
       return '<div class="ped-row"><div><strong>' + esc(r.game) + "</strong>" +
         '<small>' + esc(r.console) + "</small></div>" +
-        '<span class="ped-status ' + st.cls + '">' + st.label + "</span></div>";
+        '<span class="ped-status ' + st.cls + '">' + st.label + "</span>" +
+        (r.status === "recusado" && r.refuseReason ? '<small class="ped-refuse">Motivo: ' + esc(r.refuseReason) + "</small>" : "") +
+        '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div>';
     }).join("");
+    box.querySelectorAll("[data-remove]").forEach(function (b) {
+      b.addEventListener("click", function () { removeRequest(b.dataset.remove); });
+    });
+  }
+
+  function removeRequest(id) {
+    if (!window.confirm("Remover esse pedido da lista?")) return;
+    db.collection("requests").doc(id).delete().then(loadAll)
+      .catch(function () { msg(authBox, "Não consegui remover. Tenta de novo já já."); });
   }
 
   function submitRequest(e) {
@@ -204,7 +216,7 @@
       }
       return ref.set({
         game: game,
-        console: String(f.get("console") || "PS2"),
+        console: "PS2",
         note: String(f.get("note") || "").trim(),
         requesterName: displayName(user),
         userId: user.uid,
@@ -252,7 +264,9 @@
         "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") + "</small>" +
         adminBtns + "</div>" +
         supportBtn +
-        '<span class="ped-status ' + st.cls + '">' + st.label + "</span></div>";
+        '<span class="ped-status ' + st.cls + '">' + st.label + "</span>" +
+        (r.status === "recusado" && r.refuseReason ? '<small class="ped-refuse">Motivo: ' + esc(r.refuseReason) + "</small>" : "") +
+        '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div>';
     }).join("");
     queueBox.querySelectorAll("[data-support]").forEach(function (b) {
       b.addEventListener("click", function () { toggleSupport(b.dataset.support); });
@@ -285,8 +299,12 @@
     });
   }
 
-  function setStatus(id, status) {
-    db.collection("requests").doc(id).update({ status: status })
+  function setStatus(id, status, refuseReason) {
+    db.collection("requests").doc(id).update({
+      status: status,
+      refuseReason: status === "recusado" ? (refuseReason || "") : "",
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    })
       .then(loadAll)
       .catch(function () { msg(adminBox, "Não consegui mudar o status."); });
   }
@@ -302,15 +320,24 @@
           "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") +
           (r.note ? " · “" + esc(r.note) + "”" : "") + "</small></div>" +
           '<button type="button" class="ped-ok" data-approve="' + r.id + '">Aprovar</button>' +
-          '<button type="button" class="ped-no" data-refuse="' + r.id + '">Recusar</button></div>';
+          '<button type="button" class="ped-no" data-refuse="' + r.id + '">Recusar</button>' +
+          '<button type="button" class="ped-link" data-remove="' + r.id + '">Remover</button></div>';
       }).join("");
     }
     adminBox.innerHTML = html + "</div>";
     adminBox.querySelectorAll("[data-approve]").forEach(function (b) {
       b.addEventListener("click", function () { setStatus(b.dataset.approve, "aprovado"); });
     });
+    adminBox.querySelectorAll("[data-remove]").forEach(function (b) {
+      b.addEventListener("click", function () { removeRequest(b.dataset.remove); });
+    });
     adminBox.querySelectorAll("[data-refuse]").forEach(function (b) {
-      b.addEventListener("click", function () { setStatus(b.dataset.refuse, "recusado"); });
+      b.addEventListener("click", function () {
+        var reason = window.prompt("Motivo da recusa (a pessoa vai ver):", "");
+        if (reason === null) return;
+        if (!reason.trim()) { msg(adminBox, "Escreve o motivo da recusa."); return; }
+        setStatus(b.dataset.refuse, "recusado", reason.trim());
+      });
     });
   }
 
@@ -343,7 +370,8 @@
     Promise.all(jobs).then(function (res) {
       queue = docsToList(res[0]);
       myRequests = user && res[1] ? docsToList(res[1]) : [];
-      isAdmin = !!(user && res[2] && res[2].exists);
+      isAdmin = !!(user && ((res[2] && res[2].exists) ||
+        (user.emailVerified && (user.email || "").toLowerCase() === "gean.smith1233211@gmail.com")));
       mySupports = {};
       if (user && res[3]) {
         res[3].forEach(function (doc) { mySupports[doc.ref.parent.parent.id] = true; });
@@ -360,8 +388,17 @@
     });
   }
 
+  function touchPresence() {
+    if (!user) return;
+    db.collection("users").doc(user.uid).set({
+      name: displayName(user), email: user.email || "",
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(function () {});
+  }
   auth.onAuthStateChanged(function (u) {
     user = u;
+    touchPresence();
     loadAll();
   });
+  setInterval(function () { touchPresence(); if (user) loadAll(); }, 30000);
 })();
