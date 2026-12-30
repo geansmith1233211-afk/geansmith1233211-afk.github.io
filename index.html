@@ -195,6 +195,16 @@
     padding:18px; max-width:560px; margin:0 auto 16px;
     box-shadow:0 10px 24px rgba(0,0,0,.45);
   }
+  .pular-fila{ text-align:center; border-color:#1f7a3d; }
+  .pular-fila h3{ font-size:1.2rem; }
+  .pular-fila p{ color:var(--muted); margin-top:6px; }
+  .pular-fila .preco{ color:#2fe06f; font-weight:800; font-size:1.35rem; margin-top:10px; }
+  .pular-fila a{
+    display:block; margin-top:14px; padding:14px; border-radius:12px;
+    background:linear-gradient(180deg,#2fe06f,#128c3e); color:#fff;
+    text-decoration:none; font-size:1.05rem; font-weight:800;
+  }
+  .pular-fila a:active{ transform:scale(.98); }
   .ped-soon{ text-align:center; }
   .ped-soon p{ color:var(--muted); margin-top:6px; }
   .ped-google{
@@ -658,6 +668,12 @@
   <section class="pedidos" id="pedidos" aria-label="Pedidos de tradução">
     <h2>Pedir tradução</h2>
     <p>Cria sua conta ou entra com o Google e pede um jogo. O Gean aprova e ele entra na fila.</p>
+    <div class="ped-card pular-fila">
+      <h3>Quer pular a fila?</h3>
+      <p>Seu pedido passa na frente e é o próximo a ser traduzido.</p>
+      <p class="preco">R$ 10</p>
+      <a href="https://wa.me/5584921485301?text=Oi%20Gean!%20Quero%20pular%20a%20fila%20da%20tradu%C3%A7%C3%A3o%20por%20R%24%2010.%20Meu%20jogo%20%C3%A9%3A%20" target="_blank" rel="noopener">Falar com o Gean no WhatsApp</a>
+    </div>
     <div id="pedidos-app"></div>
   </section>
 
