@@ -1,9 +1,11 @@
 /* GM Traduções — sistema de pedidos de tradução.
-   Conta por e-mail/senha ou login com Google (Supabase Auth).
-   Regras anti-bagunça garantidas no banco:
-   - 1 pedido por jogo no site inteiro: quem quer o mesmo jogo apoia o pedido que já existe.
-   - 1 apoio por conta em cada pedido.
-   - Pedido novo nasce "aguardando" e só aparece na fila pública depois que o Gean aprova. */
+   Conta por e-mail/senha ou login com Google (Firebase Auth, plano gratuito).
+   Regras anti-bagunça garantidas no banco (Firestore):
+   - 1 pedido por jogo no site inteiro: o documento do pedido tem o nome do
+     jogo como identidade, então repetir é impossível; quem quer o mesmo jogo
+     apoia o pedido que já existe (1 apoio por conta).
+   - Pedido novo nasce "aguardando" e só aparece na fila pública depois que
+     o Gean aprova. */
 (function () {
   "use strict";
   var cfg = window.GM_PEDIDOS_CONFIG || {};
@@ -26,7 +28,7 @@
   function gameKey(name) {
     return String(name || "")
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
   }
   function el(html) {
     var d = document.createElement("div");
@@ -34,7 +36,7 @@
     return d.firstElementChild;
   }
 
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+  if (!cfg.apiKey || !cfg.projectId) {
     root.innerHTML =
       '<div class="ped-card ped-soon">' +
       "<h3>Pedidos de tradução abrindo em breve</h3>" +
@@ -44,8 +46,10 @@
     return;
   }
 
-  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  var user = null, isAdmin = false, queue = [], supports = {}, mySupports = {}, myRequests = [], pending = [];
+  firebase.initializeApp(cfg);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+  var user = null, isAdmin = false, queue = [], mySupports = {}, myRequests = [], pending = [];
   var mode = "signup"; // ou "login"
 
   root.innerHTML =
@@ -63,8 +67,7 @@
 
   function displayName(u) {
     if (!u) return "";
-    var m = u.user_metadata || {};
-    return m.display_name || m.full_name || m.name || (u.email || "").split("@")[0];
+    return u.displayName || (u.email || "").split("@")[0];
   }
   function msg(box, text, ok) {
     var m = box.querySelector(".ped-msg");
@@ -95,7 +98,7 @@
         "</form>" +
         '<div id="ped-mine"></div>' +
         "</div>";
-      authBox.querySelector("#ped-logout").addEventListener("click", function () { sb.auth.signOut(); });
+      authBox.querySelector("#ped-logout").addEventListener("click", function () { auth.signOut(); });
       authBox.querySelector("#ped-form").addEventListener("submit", submitRequest);
       renderMine();
       return;
@@ -120,11 +123,10 @@
       (mode === "signup" ? "Criar conta e pedir" : "Entrar") + "</button>" +
       "</form></div>";
     authBox.querySelector("#ped-google").addEventListener("click", function () {
-      sb.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname + "#pedidos" }
-      }).then(function (r) {
-        if (r.error) msg(authBox, "Não consegui abrir o login do Google: " + r.error.message);
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) {
+        if (e.code !== "auth/popup-closed-by-user") {
+          msg(authBox, "Não consegui abrir o login do Google: " + traduzErro(e.code));
+        }
       });
     });
     authBox.querySelectorAll(".ped-tabs button").forEach(function (b) {
@@ -135,29 +137,31 @@
       var f = new FormData(e.target);
       var email = String(f.get("email") || "").trim();
       var password = String(f.get("password") || "");
-      var done = function (r) {
-        if (r.error) { msg(authBox, traduzErro(r.error.message)); return; }
-        if (mode === "signup" && !r.data.session) {
-          msg(authBox, "Conta criada! Confere seu e-mail pra confirmar e depois entra aqui.", true);
-        }
-      };
       if (mode === "signup") {
-        sb.auth.signUp({
-          email: email, password: password,
-          options: { data: { display_name: String(f.get("name") || "").trim() } }
-        }).then(done);
+        var name = String(f.get("name") || "").trim();
+        auth.createUserWithEmailAndPassword(email, password)
+          .then(function (cred) { return cred.user.updateProfile({ displayName: name }); })
+          .then(function () { renderAuth(); })
+          .catch(function (err) { msg(authBox, traduzErro(err.code)); });
       } else {
-        sb.auth.signInWithPassword({ email: email, password: password }).then(done);
+        auth.signInWithEmailAndPassword(email, password)
+          .catch(function (err) { msg(authBox, traduzErro(err.code)); });
       }
     });
   }
 
-  function traduzErro(m) {
-    if (/already registered/i.test(m)) return "Esse e-mail já tem conta. Toca em Entrar.";
-    if (/invalid login/i.test(m)) return "E-mail ou senha errados.";
-    if (/email not confirmed/i.test(m)) return "Confirma seu e-mail primeiro, depois entra.";
-    if (/password/i.test(m)) return "Senha precisa de pelo menos 6 caracteres.";
-    return m;
+  function traduzErro(code) {
+    switch (code) {
+      case "auth/email-already-in-use": return "Esse e-mail já tem conta. Toca em Entrar.";
+      case "auth/invalid-credential":
+      case "auth/wrong-password":
+      case "auth/user-not-found": return "E-mail ou senha errados.";
+      case "auth/weak-password": return "Senha precisa de pelo menos 6 caracteres.";
+      case "auth/invalid-email": return "Esse e-mail não parece válido.";
+      case "auth/account-exists-with-different-credential":
+        return "Esse e-mail já tem conta com senha. Entra com e-mail e senha.";
+      default: return "Algo deu errado. Tenta de novo já já.";
+    }
   }
 
   function renderMine() {
@@ -178,38 +182,42 @@
     var game = String(f.get("game") || "").trim();
     var key = gameKey(game);
     if (!key) return;
-    var existing = queue.concat(myRequests).filter(function (r) {
-      return r.game_key === key && r.status !== "recusado";
-    })[0];
-    if (existing) {
-      if (existing.user_id === user.id) {
-        msg(authBox, "Você já pediu esse jogo. Ele está como: " + STATUS[existing.status].label + ".");
-      } else {
-        msg(authBox, "Esse jogo já foi pedido e está na fila. Apoia o pedido que já existe aqui embaixo, sem repetir.");
+    var ref = db.collection("requests").doc(key);
+    ref.get().catch(function () { return null; }).then(function (doc) {
+      if (!doc) {
+        // Existe mas a pessoa não pode ver: está aguardando aprovação.
+        msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação do Gean. Sem repetir.");
+        return null;
       }
-      return;
-    }
-    sb.from("requests").insert({
-      user_id: user.id,
-      requester_name: displayName(user),
-      game: game,
-      game_key: key,
-      console: String(f.get("console") || "PS2"),
-      note: String(f.get("note") || "").trim() || null,
-      status: "aguardando"
-    }).then(function (r) {
-      if (r.error) {
-        if (/duplicate|unique/i.test(r.error.message)) {
-          msg(authBox, "Esse jogo já foi pedido. Apoia o pedido que já existe na fila, sem repetir.");
-          loadAll();
+      if (doc.exists) {
+        var r = doc.data();
+        if (r.userId === user.uid) {
+          msg(authBox, "Você já pediu esse jogo. Ele está como: " + STATUS[r.status].label + ".");
+        } else if (r.status === "recusado") {
+          msg(authBox, "Esse jogo já foi pedido antes e o Gean recusou.");
+        } else if (r.status === "aguardando") {
+          msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação do Gean. Sem repetir.");
         } else {
-          msg(authBox, "Não consegui enviar: " + r.error.message);
+          msg(authBox, "Esse jogo já está na fila. Apoia o pedido que já existe aqui embaixo, sem repetir.");
         }
-        return;
+        return null;
       }
-      e.target.reset();
-      msg(authBox, "Pedido enviado! O Gean aprova antes de entrar na fila.", true);
-      loadAll();
+      return ref.set({
+        game: game,
+        console: String(f.get("console") || "PS2"),
+        note: String(f.get("note") || "").trim(),
+        requesterName: displayName(user),
+        userId: user.uid,
+        status: "aguardando",
+        supportCount: 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function () {
+        e.target.reset();
+        msg(authBox, "Pedido enviado! O Gean aprova antes de entrar na fila.", true);
+        loadAll();
+      });
+    }).catch(function () {
+      msg(authBox, "Não consegui enviar. Confere a internet e tenta de novo.");
     });
   }
 
@@ -220,9 +228,9 @@
     }
     queueBox.innerHTML = queue.map(function (r, i) {
       var st = STATUS[r.status] || STATUS.aprovado;
-      var count = supports[r.id] || 0;
+      var count = r.supportCount || 0;
       var mine = !!mySupports[r.id];
-      var own = user && r.user_id === user.id;
+      var own = user && r.userId === user.uid;
       var supportBtn = "";
       if (!own) {
         supportBtn = '<button type="button" class="ped-support' + (mine ? " on" : "") +
@@ -241,7 +249,7 @@
       }
       return '<div class="ped-row"><span class="ped-pos">' + (i + 1) + "</span>" +
         "<div class=\"ped-grow\"><strong>" + esc(r.game) + "</strong>" +
-        "<small>" + esc(r.console) + " · pedido por " + esc(r.requester_name || "jogador") + "</small>" +
+        "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") + "</small>" +
         adminBtns + "</div>" +
         supportBtn +
         '<span class="ped-status ' + st.cls + '">' + st.label + "</span></div>";
@@ -260,20 +268,27 @@
       authBox.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    var q = mySupports[id]
-      ? sb.from("supports").delete().eq("request_id", id).eq("user_id", user.id)
-      : sb.from("supports").insert({ request_id: id, user_id: user.id });
-    q.then(function (r) {
-      if (r.error) { msg(authBox, "Não consegui registrar o apoio: " + r.error.message); return; }
-      loadAll();
+    var ref = db.collection("requests").doc(id);
+    var supRef = ref.collection("supports").doc(user.uid);
+    db.runTransaction(function (tx) {
+      return tx.get(supRef).then(function (doc) {
+        if (doc.exists) {
+          tx.delete(supRef);
+          tx.update(ref, { supportCount: firebase.firestore.FieldValue.increment(-1) });
+        } else {
+          tx.set(supRef, { uid: user.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+          tx.update(ref, { supportCount: firebase.firestore.FieldValue.increment(1) });
+        }
+      });
+    }).then(loadAll).catch(function () {
+      msg(authBox, "Não consegui registrar o apoio. Tenta de novo já já.");
     });
   }
 
   function setStatus(id, status) {
-    sb.from("requests").update({ status: status }).eq("id", id).then(function (r) {
-      if (r.error) { msg(adminBox, "Não consegui mudar: " + r.error.message); return; }
-      loadAll();
-    });
+    db.collection("requests").doc(id).update({ status: status })
+      .then(loadAll)
+      .catch(function () { msg(adminBox, "Não consegui mudar o status."); });
   }
 
   function renderAdmin() {
@@ -284,7 +299,7 @@
     } else {
       html += pending.map(function (r) {
         return '<div class="ped-row"><div class="ped-grow"><strong>' + esc(r.game) + "</strong>" +
-          "<small>" + esc(r.console) + " · pedido por " + esc(r.requester_name || "jogador") +
+          "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") +
           (r.note ? " · “" + esc(r.note) + "”" : "") + "</small></div>" +
           '<button type="button" class="ped-ok" data-approve="' + r.id + '">Aprovar</button>' +
           '<button type="button" class="ped-no" data-refuse="' + r.id + '">Recusar</button></div>';
@@ -299,32 +314,44 @@
     });
   }
 
+  function docsToList(snap) {
+    var out = [];
+    snap.forEach(function (doc) {
+      var d = doc.data();
+      d.id = doc.id;
+      out.push(d);
+    });
+    out.sort(function (a, b) {
+      var ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
+      var tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+      return ta - tb;
+    });
+    return out;
+  }
+
   function loadAll() {
     var jobs = [
-      sb.from("requests").select("*")
-        .in("status", ["aprovado", "em_traducao", "pronto"])
-        .order("created_at", { ascending: true }),
-      sb.from("supports").select("request_id,user_id")
+      db.collection("requests")
+        .where("status", "in", ["aprovado", "em_traducao", "pronto"]).get()
     ];
     if (user) {
-      jobs.push(sb.from("requests").select("*").eq("user_id", user.id)
-        .order("created_at", { ascending: true }));
-      jobs.push(sb.from("admins").select("user_id").eq("user_id", user.id));
+      jobs.push(db.collection("requests").where("userId", "==", user.uid).get());
+      jobs.push(db.collection("admins").doc(user.uid).get());
+      jobs.push(db.collectionGroup("supports").where("uid", "==", user.uid).get()
+        .catch(function () { return null; }));
     }
     Promise.all(jobs).then(function (res) {
-      queue = res[0].data || [];
-      supports = {}; mySupports = {};
-      (res[1].data || []).forEach(function (s) {
-        supports[s.request_id] = (supports[s.request_id] || 0) + 1;
-        if (user && s.user_id === user.id) mySupports[s.request_id] = true;
-      });
-      myRequests = user && res[2] ? (res[2].data || []) : [];
-      isAdmin = !!(user && res[3] && res[3].data && res[3].data.length);
+      queue = docsToList(res[0]);
+      myRequests = user && res[1] ? docsToList(res[1]) : [];
+      isAdmin = !!(user && res[2] && res[2].exists);
+      mySupports = {};
+      if (user && res[3]) {
+        res[3].forEach(function (doc) { mySupports[doc.ref.parent.parent.id] = true; });
+      }
       renderAuth(); renderQueue();
       if (isAdmin) {
-        sb.from("requests").select("*").eq("status", "aguardando")
-          .order("created_at", { ascending: true })
-          .then(function (r) { pending = r.data || []; renderAdmin(); });
+        db.collection("requests").where("status", "==", "aguardando").get()
+          .then(function (snap) { pending = docsToList(snap); renderAdmin(); });
       } else {
         renderAdmin();
       }
@@ -333,12 +360,8 @@
     });
   }
 
-  sb.auth.onAuthStateChange(function (_event, session) {
-    user = session ? session.user : null;
-    loadAll();
-  });
-  sb.auth.getSession().then(function (r) {
-    user = r.data.session ? r.data.session.user : null;
+  auth.onAuthStateChanged(function (u) {
+    user = u;
     loadAll();
   });
 })();
