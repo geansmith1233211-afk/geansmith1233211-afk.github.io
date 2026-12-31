@@ -19,7 +19,7 @@ function send(user){
 function showErr(e){
   busy=false; go.hidden=false;
   if(e&&e.code==='auth/unauthorized-domain')
-    msg.textContent='Este domínio ainda precisa ser autorizado no Firebase pelo Gean.';
+    msg.textContent='Este domínio ainda precisa ser autorizado para o login funcionar.';
   else if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/cancelled-popup-request'||e.code==='auth/popup-closed-by-user'))
     msg.textContent='A janela do Google foi fechada ou bloqueada. Toca no botão pra tentar de novo.';
   else
