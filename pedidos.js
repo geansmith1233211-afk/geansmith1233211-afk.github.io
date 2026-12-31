@@ -50,6 +50,7 @@
   var auth = firebase.auth();
   var db = firebase.firestore();
   var user = null, isAdmin = false, queue = [], mySupports = {}, myRequests = [], pending = [];
+  var downloadClicks = null; // só o dono lê; null = ainda não carregou/sem regras
   var mode = "signup"; // ou "login"
 
   root.innerHTML =
@@ -64,6 +65,50 @@
   var authBox = root.querySelector("#ped-auth");
   var adminBox = root.querySelector("#ped-admin");
   var queueBox = root.querySelector("#ped-queue");
+
+  // Cliques no botão Baixar de cada jogo: conta no mesmo sistema do app,
+  // mas a leitura é só do dono (regras do Firestore). Nada aparece pro público.
+  function downloadKey(name) {
+    var k = gameKey(name);
+    if (k === "scooby-doo-e-o-pantano-assombrado-pt-br") return "scooby-doo-pantano-assombrado-pt-br";
+    if (k === "mx-unleashed") return "mx-unleashed-pt-br";
+    return k;
+  }
+  function countDownloadClick(game) {
+    try {
+      var key = downloadKey(game);
+      if (!key) return;
+      if (key === "scooby-doo-pantano-assombrado-pt-br") game = "Scooby-Doo Pântano Assombrado PT-BR";
+      if (key === "mx-unleashed-pt-br") game = "MX Unleashed PT-BR";
+      var docPath = "projects/" + cfg.projectId +
+        "/databases/(default)/documents/downloadClicks/" + key;
+      function inc(n) { return { integerValue: String(n) }; }
+      var body = { writes: [{
+        update: { name: docPath, fields: { game: { stringValue: game } } },
+        updateMask: { fieldPaths: ["game"] },
+        updateTransforms: [
+          { fieldPath: "clicks", increment: inc(1) },
+          { fieldPath: "siteClicks", increment: inc(1) },
+          { fieldPath: "appClicks", increment: inc(0) },
+          { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }
+        ]
+      }] };
+      // keepalive: a contagem sai mesmo se a página navegar pro download.
+      fetch("https://firestore.googleapis.com/v1/projects/" + cfg.projectId +
+        "/databases/(default)/documents:commit?key=" + encodeURIComponent(cfg.apiKey), {
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  document.querySelectorAll(".card .btn").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var card = a.closest(".card");
+      var h = card ? card.querySelector("h3") : null;
+      if (h) countDownloadClick(h.textContent.trim());
+    });
+  });
 
   function statusAtivo(st) {
     return st === "aguardando" || st === "aprovado" || st === "em_traducao";
@@ -393,6 +438,20 @@
           '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div></div>';
       }).join("");
     }
+    html += '<h4 style="margin-top:20px">Cliques no botão Baixar</h4>' +
+      '<p class="ped-muted">Só você vê. São cliques no botão Baixar, não downloads concluídos nem quantidade de pessoas.</p>';
+    if (downloadClicks === null) {
+      html += '<p class="ped-muted">Contagem aguardando a publicação das regras novas no Firebase.</p>';
+    } else if (!downloadClicks.length) {
+      html += '<p class="ped-muted">Nenhum clique contado ainda.</p>';
+    } else {
+      html += downloadClicks.map(function (r) {
+        return '<div class="ped-row"><div class="ped-row-top"><div class="ped-grow"><strong>' +
+          esc(r.game || r.id) + '</strong><small>Site: ' + (r.siteClicks || 0) +
+          ' · Aplicativo: ' + (r.appClicks || 0) + '</small></div>' +
+          '<span class="ped-status st-queue">' + (r.clicks || 0) + '</span></div></div>';
+      }).join("");
+    }
     adminBox.innerHTML = html + "</div>";
     adminBox.querySelectorAll("[data-approve]").forEach(function (b) {
       b.addEventListener("click", function () { setStatus(b.dataset.approve, "aprovado"); });
@@ -452,6 +511,12 @@
       if (isAdmin) {
         db.collection("requests").where("status", "==", "aguardando").get()
           .then(function (snap) { pending = docsToList(snap); renderAdmin(); });
+        db.collection("downloadClicks").get().then(function (snap) {
+          downloadClicks = [];
+          snap.forEach(function (doc) { var d = doc.data(); d.id = doc.id; downloadClicks.push(d); });
+          downloadClicks.sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); });
+          renderAdmin();
+        }).catch(function () { downloadClicks = null; renderAdmin(); });
       } else {
         renderAdmin();
       }
