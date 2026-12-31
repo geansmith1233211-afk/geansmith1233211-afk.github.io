@@ -286,14 +286,18 @@
     background:rgba(10,38,70,.62); border:1px solid rgba(111,195,255,.24);
   }
   .ped-row{
-    display:flex; align-items:center; gap:12px;
+    display:flex; flex-direction:column; align-items:stretch; gap:10px;
     background:linear-gradient(180deg,rgba(10,38,70,.94),rgba(4,17,34,.96));
     border:1px solid rgba(111,195,255,.3); border-radius:17px; padding:13px 14px;
     box-shadow:0 12px 26px rgba(0,0,0,.34);
   }
   .ped-card .ped-row{ background:#020b18; margin-top:10px; box-shadow:none; }
   .ped-row small{ display:block; color:#a9bfd4; font-size:.85rem; }
+  .ped-row-top{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .ped-row-actions{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
   .ped-grow{ flex:1; min-width:0; }
+  .ped-grow strong{ overflow-wrap:anywhere; line-height:1.25; }
+  .ped-status,.ped-support,.ped-remove,.ped-ok,.ped-no{ white-space:nowrap; }
   .ped-pos{
     flex:0 0 auto; width:36px; height:36px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
@@ -322,7 +326,7 @@
   }
   .ped-ok{ background:linear-gradient(180deg,#12b981,#07835d); }
   .ped-no{ background:#26364a; }
-  .ped-admin-btns{ display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .ped-admin-btns{ display:flex; gap:6px; flex-wrap:wrap; }
   .ped-admin-btns button{
     padding:5px 10px; border-radius:999px; border:1px solid rgba(111,195,255,.32); cursor:pointer;
     background:#020b18; color:#a9bfd4; font-weight:800; font-size:.8rem; font-family:inherit;
@@ -331,8 +335,6 @@
   @media (max-width:640px){
     .pedidos{ padding:22px 12px 18px; border-radius:22px; }
     .ped-card{ padding:17px 15px; }
-    .ped-row{ flex-wrap:wrap; }
-    .ped-status{ margin-left:auto; }
     .ped-priority{ align-items:flex-start; }
     .ped-priority a{ padding:8px 12px; }
   }
@@ -779,6 +781,6 @@ pixCopy(document.getElementById('pix-copy-code'),
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="pedidos-config.js?v=20261230"></script>
-<script src="pedidos.js?v=20261230b"></script>
+<script src="pedidos.js?v=20261231"></script>
 </body>
 </html>

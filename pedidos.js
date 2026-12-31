@@ -186,11 +186,11 @@
     if (!myRequests.length) { box.innerHTML = ""; return; }
     box.innerHTML = '<h4 class="ped-mine-title">Meus pedidos</h4>' + myRequests.map(function (r) {
       var st = STATUS[r.status] || STATUS.aguardando;
-      return '<div class="ped-row"><div><strong>' + esc(r.game) + "</strong>" +
-        '<small>' + esc(r.console) + "</small></div>" +
-        '<span class="ped-status ' + st.cls + '">' + st.label + "</span>" +
+      return '<div class="ped-row"><div class="ped-row-top"><div class="ped-grow"><strong>' + esc(r.game) + "</strong>" +
+        '<small>' + esc(r.console) + "</small></div></div>" +
+        '<div class="ped-row-actions"><span class="ped-status ' + st.cls + '">' + st.label + "</span>" +
         (r.status === "recusado" && r.refuseReason ? '<small class="ped-refuse">Motivo: ' + esc(r.refuseReason) + "</small>" : "") +
-        '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div>';
+        '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div></div>';
     }).join("");
     box.querySelectorAll("[data-remove]").forEach(function (b) {
       b.addEventListener("click", function () { removeRequest(b.dataset.remove); });
@@ -323,20 +323,23 @@
               (r.status === s ? ' class="on"' : "") + ">" + STATUS[s].label + "</button>";
           }).join("") + "</span>";
       }
-      return '<div class="ped-row"><span class="ped-pos">' + (i + 1) + "</span>" +
+      return '<div class="ped-row"><div class="ped-row-top"><span class="ped-pos">' + (i + 1) + "</span>" +
         "<div class=\"ped-grow\"><strong>" + esc(r.game) + "</strong>" +
-        "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") + "</small>" +
-        adminBtns + "</div>" +
-        supportBtn +
+        "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") + "</small></div></div>" +
+        '<div class="ped-row-actions">' + supportBtn +
         '<span class="ped-status ' + st.cls + '">' + st.label + "</span>" +
         (r.status === "recusado" && r.refuseReason ? '<small class="ped-refuse">Motivo: ' + esc(r.refuseReason) + "</small>" : "") +
-        '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div>';
+        ((isAdmin || own) ? '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button>' : "") +
+        adminBtns + "</div></div>";
     }).join("");
     queueBox.querySelectorAll("[data-support]").forEach(function (b) {
       b.addEventListener("click", function () { toggleSupport(b.dataset.support); });
     });
     queueBox.querySelectorAll("[data-status]").forEach(function (b) {
       b.addEventListener("click", function () { setStatus(b.dataset.id, b.dataset.status); });
+    });
+    queueBox.querySelectorAll("[data-remove]").forEach(function (b) {
+      b.addEventListener("click", function () { removeRequest(b.dataset.remove); });
     });
   }
 
@@ -382,12 +385,12 @@
       html += '<p class="ped-muted">Nenhum pedido aguardando agora.</p>';
     } else {
       html += pending.map(function (r) {
-        return '<div class="ped-row"><div class="ped-grow"><strong>' + esc(r.game) + "</strong>" +
+        return '<div class="ped-row"><div class="ped-row-top"><div class="ped-grow"><strong>' + esc(r.game) + "</strong>" +
           "<small>" + esc(r.console) + " · pedido por " + esc(r.requesterName || "jogador") +
-          (r.note ? " · “" + esc(r.note) + "”" : "") + "</small></div>" +
-          '<button type="button" class="ped-ok" data-approve="' + r.id + '">Aprovar</button>' +
+          (r.note ? " · “" + esc(r.note) + "”" : "") + "</small></div></div>" +
+          '<div class="ped-row-actions"><button type="button" class="ped-ok" data-approve="' + r.id + '">Aprovar</button>' +
           '<button type="button" class="ped-no" data-refuse="' + r.id + '">Recusar</button>' +
-          '<button type="button" class="ped-link" data-remove="' + r.id + '">Remover</button></div>';
+          '<button type="button" class="ped-link ped-remove" data-remove="' + r.id + '">Remover</button></div></div>';
       }).join("");
     }
     adminBox.innerHTML = html + "</div>";
