@@ -176,6 +176,11 @@
     font-size:.95rem; font-weight:800; cursor:pointer;
   }
   .donate .pix-copy:active{ transform:scale(.98); }
+  .donate .pix-qr{
+    display:block; width:200px; height:200px; margin:16px auto 4px;
+    border-radius:14px; background:#fff; padding:8px; box-sizing:border-box;
+  }
+  .donate .pix-qr-note{ font-size:.85rem; color:var(--muted); }
 
   /* Pedidos de tradução — mesmo padrão premium do aplicativo */
   .pedidos-btn{
@@ -733,8 +738,11 @@
   <section class="donate" aria-label="Doação via Pix">
     <h2>Quer apoiar a GM Traduções? Doação via Pix</h2>
     <p>Se quiser ajudar o projeto, qualquer valor é bem-vindo. Chave Pix (aleatória):</p>
+    <img class="pix-qr" src="assets/pix-qr.png" alt="QR Code Pix para apoiar a GM Traduções" width="200" height="200">
+    <p class="pix-qr-note">Aponte a câmera do aplicativo do seu banco para o QR Code.</p>
     <span class="pix-key" id="pix-key">24c07be9-596b-48e1-a370-e71ce04389e7</span>
     <button class="pix-copy" type="button" id="pix-copy">Copiar chave Pix</button>
+    <button class="pix-copy" type="button" id="pix-copy-code">Copiar código Pix (copia e cola)</button>
   </section>
 
   <footer>
@@ -752,16 +760,20 @@ document.querySelectorAll('.card').forEach(function(card){
     card.classList.toggle('expanded');
   });
 });
-var pixBtn=document.getElementById('pix-copy');
-if(pixBtn){
-  pixBtn.addEventListener('click',function(){
-    var key=document.getElementById('pix-key').textContent.trim();
-    function done(){ pixBtn.textContent='Chave copiada!'; setTimeout(function(){ pixBtn.textContent='Copiar chave Pix'; },2000); }
+function pixCopy(btn,text,label){
+  if(!btn) return;
+  btn.addEventListener('click',function(){
+    function done(){ btn.textContent='Copiado!'; setTimeout(function(){ btn.textContent=label; },2000); }
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(key).then(done).catch(done);
+      navigator.clipboard.writeText(text).then(done).catch(done);
     }else{ done(); }
   });
 }
+var pixKeyEl=document.getElementById('pix-key');
+pixCopy(document.getElementById('pix-copy'), pixKeyEl?pixKeyEl.textContent.trim():'', 'Copiar chave Pix');
+pixCopy(document.getElementById('pix-copy-code'),
+  '00020126580014br.gov.bcb.pix013624c07be9-596b-48e1-a370-e71ce04389e75204000053039865802BR5910GEAN MOURA6009FORTALEZA62070503***6304478F',
+  'Copiar código Pix (copia e cola)');
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
