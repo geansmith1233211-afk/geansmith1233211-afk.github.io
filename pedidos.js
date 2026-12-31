@@ -415,7 +415,7 @@
       out.push(d);
     });
     out.sort(function (a, b) {
-      var ka = a.approvedAt || a.createdAt, kb = b.approvedAt || b.createdAt;
+      var ka = a.approvedAt || a.updatedAt || a.createdAt, kb = b.approvedAt || b.updatedAt || b.createdAt;
       var ta = ka && ka.toMillis ? ka.toMillis() : 0;
       var tb = kb && kb.toMillis ? kb.toMillis() : 0;
       return ta - tb;
