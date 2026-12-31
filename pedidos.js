@@ -50,12 +50,14 @@
   var auth = firebase.auth();
   var db = firebase.firestore();
   var user = null, isAdmin = false, queue = [], mySupports = {}, myRequests = [], pending = [];
-  var downloadClicks = null; // só o dono lê; null = ainda não carregou/sem regras
+  var downloadClicks = null; // leitura pública; null = ainda não carregou/sem regras
   var mode = "signup"; // ou "login"
 
   root.innerHTML =
     '<div id="ped-auth"></div>' +
     '<div id="ped-admin"></div>' +
+    '<h3 class="ped-queue-title">Mais baixados</h3>' +
+    '<div id="ped-top"><p class="ped-muted">Carregando os mais baixados…</p></div>' +
     '<h3 class="ped-queue-title">Fila de pedidos</h3>' +
     '<div id="ped-queue"><p class="ped-muted">Carregando a fila…</p></div>' +
     '<p class="ped-muted ped-foot">Cada pessoa pode ter um pedido por vez, sem repetir jogo. ' +
@@ -65,9 +67,11 @@
   var authBox = root.querySelector("#ped-auth");
   var adminBox = root.querySelector("#ped-admin");
   var queueBox = root.querySelector("#ped-queue");
+  var topBox = root.querySelector("#ped-top");
 
-  // Cliques no botão Baixar de cada jogo: conta no mesmo sistema do app,
-  // mas a leitura é só do dono (regras do Firestore). Nada aparece pro público.
+  // Cliques no botão Baixar de cada jogo: conta no mesmo sistema do app e
+  // o total aparece pro público (cartões e lista dos mais baixados).
+  // A divisão site/aplicativo continua só no painel do dono.
   function downloadKey(name) {
     var k = gameKey(name);
     if (k === "scooby-doo-e-o-pantano-assombrado-pt-br") return "scooby-doo-pantano-assombrado-pt-br";
@@ -100,6 +104,14 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       }).catch(function () {});
+      if (downloadClicks) {
+        var found = null;
+        downloadClicks.forEach(function (r) { if (r.id === key) found = r; });
+        if (found) { found.clicks = (found.clicks || 0) + 1; found.siteClicks = (found.siteClicks || 0) + 1; }
+        else downloadClicks.push({ id: key, game: game, clicks: 1, siteClicks: 1, appClicks: 0 });
+        downloadClicks.sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); });
+        renderTopDownloads(); annotateCards();
+      }
     } catch (e) {}
   }
   document.querySelectorAll(".card .btn").forEach(function (a) {
@@ -109,6 +121,58 @@
       if (h) countDownloadClick(h.textContent.trim());
     });
   });
+  function clicksOf(key) {
+    if (!downloadClicks) return null;
+    for (var i = 0; i < downloadClicks.length; i++)
+      if (downloadClicks[i].id === key) return downloadClicks[i].clicks || 0;
+    return 0;
+  }
+  function annotateCards() {
+    document.querySelectorAll(".card").forEach(function (card) {
+      var h = card.querySelector("h3"), btn = card.querySelector(".btn");
+      if (!h || !btn) return;
+      var n = clicksOf(downloadKey(h.textContent.trim()));
+      var tag = card.querySelector(".dl-count");
+      if (n === null) { if (tag) tag.remove(); return; }
+      if (!tag) {
+        tag = document.createElement("p");
+        tag.className = "dl-count";
+        tag.style.cssText = "margin:8px 0 0;text-align:center;color:#9db8d2;font-size:.85rem;font-weight:700";
+        btn.insertAdjacentElement("afterend", tag);
+      }
+      tag.textContent = "⬇ " + n + (n === 1 ? " clique em Baixar" : " cliques em Baixar");
+    });
+  }
+  function renderTopDownloads() {
+    if (!topBox) return;
+    if (downloadClicks === null) {
+      topBox.innerHTML = '<p class="ped-muted">Contagem aguardando a publicação das regras novas no Firebase.</p>';
+      return;
+    }
+    var top = downloadClicks.filter(function (r) { return (r.clicks || 0) > 0; }).slice(0, 5);
+    if (!top.length) {
+      topBox.innerHTML = '<p class="ped-muted">Ainda sem cliques contados. Clica em Baixar num jogo pra ele aparecer aqui.</p>';
+      return;
+    }
+    topBox.innerHTML = top.map(function (r, i) {
+      return '<div class="ped-row"><div class="ped-row-top"><span class="ped-pos">' + (i + 1) + "</span>" +
+        '<div class="ped-grow"><strong>' + esc(r.game || r.id) + "</strong></div>" +
+        '<span class="ped-status st-queue">⬇ ' + (r.clicks || 0) + "</span></div></div>";
+    }).join("") +
+    '<p class="ped-muted">Contagem de cliques no botão Baixar, no site e no aplicativo.</p>';
+  }
+  function loadDownloadClicks() {
+    db.collection("downloadClicks").get().then(function (snap) {
+      downloadClicks = [];
+      snap.forEach(function (doc) { var d = doc.data(); d.id = doc.id; downloadClicks.push(d); });
+      downloadClicks.sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); });
+      renderTopDownloads(); annotateCards();
+      if (isAdmin) renderAdmin();
+    }).catch(function () {
+      downloadClicks = null; renderTopDownloads(); annotateCards();
+      if (isAdmin) renderAdmin();
+    });
+  }
 
   function statusAtivo(st) {
     return st === "aguardando" || st === "aprovado" || st === "em_traducao";
@@ -439,7 +503,7 @@
       }).join("");
     }
     html += '<h4 style="margin-top:20px">Cliques no botão Baixar</h4>' +
-      '<p class="ped-muted">Só você vê. São cliques no botão Baixar, não downloads concluídos nem quantidade de pessoas.</p>';
+      '<p class="ped-muted">O total aparece pro público nos cartões e nos Mais baixados. A divisão site/aplicativo só você vê. São cliques no botão Baixar, não downloads concluídos nem quantidade de pessoas.</p>';
     if (downloadClicks === null) {
       html += '<p class="ped-muted">Contagem aguardando a publicação das regras novas no Firebase.</p>';
     } else if (!downloadClicks.length) {
@@ -507,16 +571,10 @@
       if (user && res[2]) {
         res[2].forEach(function (doc) { mySupports[doc.ref.parent.parent.id] = true; });
       }
-      renderAuth(); renderQueue();
+      renderAuth(); renderQueue(); loadDownloadClicks();
       if (isAdmin) {
         db.collection("requests").where("status", "==", "aguardando").get()
           .then(function (snap) { pending = docsToList(snap); renderAdmin(); });
-        db.collection("downloadClicks").get().then(function (snap) {
-          downloadClicks = [];
-          snap.forEach(function (doc) { var d = doc.data(); d.id = doc.id; downloadClicks.push(d); });
-          downloadClicks.sort(function (a, b) { return (b.clicks || 0) - (a.clicks || 0); });
-          renderAdmin();
-        }).catch(function () { downloadClicks = null; renderAdmin(); });
       } else {
         renderAdmin();
       }
