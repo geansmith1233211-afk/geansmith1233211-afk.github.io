@@ -195,13 +195,23 @@
     var key = gameKey(game);
     if (!key) return;
     var ref = db.collection("requests").doc(key);
-    ref.get().catch(function () { return null; }).then(function (doc) {
-      if (!doc) {
-        // Existe mas a pessoa não pode ver: está aguardando aprovação.
-        msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação. Sem repetir.");
-        return null;
-      }
-      if (doc.exists) {
+    var data = {
+      game: game,
+      console: "PS2",
+      note: String(f.get("note") || "").trim(),
+      requesterName: displayName(user),
+      userId: user.uid,
+      status: "aguardando",
+      supportCount: 0,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    function sent() {
+      e.target.reset();
+      msg(authBox, "Pedido enviado! Agora é só aguardar a aprovação para entrar na fila.", true);
+      loadAll();
+    }
+    function already(doc) {
+      if (doc && doc.exists) {
         var r = doc.data();
         if (r.userId === user.uid) {
           msg(authBox, "Você já pediu esse jogo. Ele está como: " + STATUS[r.status].label + ".");
@@ -212,24 +222,26 @@
         } else {
           msg(authBox, "Esse jogo já está na fila. Apoia o pedido que já existe aqui embaixo, sem repetir.");
         }
-        return null;
+      } else {
+        // Existe mas a pessoa não pode ver: está aguardando aprovação.
+        msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação. Sem repetir.");
       }
-      return ref.set({
-        game: game,
-        console: "PS2",
-        note: String(f.get("note") || "").trim(),
-        requesterName: displayName(user),
-        userId: user.uid,
-        status: "aguardando",
-        supportCount: 0,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(function () {
-        e.target.reset();
-        msg(authBox, "Pedido enviado! Agora é só aguardar a aprovação para entrar na fila.", true);
-        loadAll();
+    }
+    if (isAdmin) {
+      // Dono consegue ler tudo: confere antes para não sobrescrever pedido alheio.
+      ref.get().then(function (doc) {
+        if (doc.exists) { already(doc); return null; }
+        return ref.set(data).then(sent);
+      }).catch(function () {
+        msg(authBox, "Não consegui enviar. Confere a internet e tenta de novo.");
       });
-    }).catch(function () {
-      msg(authBox, "Não consegui enviar. Confere a internet e tenta de novo.");
+      return;
+    }
+    // Cria direto, sem consultar antes: as regras negam a leitura de um
+    // pedido que ainda não existe, e a consulta prévia impedia o envio.
+    // Se o jogo já foi pedido, a criação é negada e nada é sobrescrito.
+    ref.set(data).then(sent).catch(function () {
+      ref.get().then(already).catch(function () { already(null); });
     });
   }
 
