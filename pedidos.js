@@ -4,8 +4,8 @@
    - 1 pedido por jogo no site inteiro: o documento do pedido tem o nome do
      jogo como identidade, então repetir é impossível; quem quer o mesmo jogo
      apoia o pedido que já existe (1 apoio por conta).
-   - Pedido novo nasce "aguardando" e só aparece na fila pública depois que
-     o Gean aprova. */
+   - Pedido novo nasce "aguardando" e só aparece na fila pública depois
+     da aprovação. */
 (function () {
   "use strict";
   var cfg = window.GM_PEDIDOS_CONFIG || {};
@@ -41,7 +41,7 @@
       '<div class="ped-card ped-soon">' +
       "<h3>Pedidos de tradução abrindo em breve</h3>" +
       "<p>Você vai poder criar sua conta ou entrar com o Google, pedir um jogo " +
-      "e acompanhar a fila aqui. O Gean aprova cada pedido antes de entrar na fila.</p>" +
+      "e acompanhar a fila aqui. Todo pedido passa por aprovação antes de entrar na fila.</p>" +
       "</div>";
     return;
   }
@@ -59,7 +59,7 @@
     '<div id="ped-queue"><p class="ped-muted">Carregando a fila…</p></div>' +
     '<p class="ped-muted ped-foot">1 conta = 1 pedido por jogo, sem repetir. ' +
     "Se o jogo já estiver na fila, apoia o pedido que já existe. " +
-    "O Gean aprova antes de entrar na fila.</p>";
+    "Todo pedido passa por aprovação antes de entrar na fila.</p>";
 
   var authBox = root.querySelector("#ped-auth");
   var adminBox = root.querySelector("#ped-admin");
@@ -92,7 +92,7 @@
         '<form id="ped-form">' +
         '<label>Nome do jogo<input name="game" required maxlength="80" placeholder="Ex.: The Chronicles of Narnia"></label>' +
         '<p class="ped-muted">Console: <strong>PlayStation 2</strong></p>' +
-        '<label>Recado pro Gean (opcional)<input name="note" maxlength="160" placeholder="Por que esse jogo merece tradução?"></label>' +
+        '<label>Recado (opcional)<input name="note" maxlength="160" placeholder="Por que esse jogo merece tradução?"></label>' +
         '<button type="submit" class="ped-btn">Enviar pedido</button>' +
         "</form>" +
         '<div id="ped-mine"></div>' +
@@ -158,7 +158,7 @@
       case "auth/weak-password": return "Senha precisa de pelo menos 6 caracteres.";
       case "auth/invalid-email": return "Esse e-mail não parece válido.";
       case "auth/unauthorized-domain":
-        return "O domínio do site ainda precisa ser autorizado no Firebase pelo Gean.";
+        return "O domínio do site ainda precisa ser autorizado para o login funcionar.";
       case "auth/account-exists-with-different-credential":
         return "Esse e-mail já tem conta com senha. Entra com e-mail e senha.";
       default: return "Algo deu errado. Tenta de novo já já.";
@@ -198,7 +198,7 @@
     ref.get().catch(function () { return null; }).then(function (doc) {
       if (!doc) {
         // Existe mas a pessoa não pode ver: está aguardando aprovação.
-        msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação do Gean. Sem repetir.");
+        msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação. Sem repetir.");
         return null;
       }
       if (doc.exists) {
@@ -206,9 +206,9 @@
         if (r.userId === user.uid) {
           msg(authBox, "Você já pediu esse jogo. Ele está como: " + STATUS[r.status].label + ".");
         } else if (r.status === "recusado") {
-          msg(authBox, "Esse jogo já foi pedido antes e o Gean recusou.");
+          msg(authBox, "Esse jogo já foi pedido antes e foi recusado.");
         } else if (r.status === "aguardando") {
-          msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação do Gean. Sem repetir.");
+          msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação. Sem repetir.");
         } else {
           msg(authBox, "Esse jogo já está na fila. Apoia o pedido que já existe aqui embaixo, sem repetir.");
         }
@@ -225,7 +225,7 @@
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       }).then(function () {
         e.target.reset();
-        msg(authBox, "Pedido enviado! O Gean aprova antes de entrar na fila.", true);
+        msg(authBox, "Pedido enviado! Agora é só aguardar a aprovação para entrar na fila.", true);
         loadAll();
       });
     }).catch(function () {
@@ -311,7 +311,7 @@
 
   function renderAdmin() {
     if (!isAdmin) { adminBox.innerHTML = ""; return; }
-    var html = '<div class="ped-card ped-admin"><h4>Só o Gean vê: pedidos aguardando aprovação</h4>';
+    var html = '<div class="ped-card ped-admin"><h4>Pedidos aguardando aprovação</h4>';
     if (!pending.length) {
       html += '<p class="ped-muted">Nenhum pedido aguardando agora.</p>';
     } else {
