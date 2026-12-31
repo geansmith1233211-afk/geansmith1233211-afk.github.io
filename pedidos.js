@@ -364,11 +364,13 @@
   }
 
   function setStatus(id, status, refuseReason) {
-    db.collection("requests").doc(id).update({
+    var data = {
       status: status,
       refuseReason: status === "recusado" ? (refuseReason || "") : "",
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    })
+    };
+    if (status === "aprovado" && pending.some(function (r) { return r.id === id; })) data.approvedAt = firebase.firestore.FieldValue.serverTimestamp();
+    db.collection("requests").doc(id).update(data)
       .then(loadAll)
       .catch(function () { msg(adminBox, "Não consegui mudar o status."); });
   }
@@ -413,8 +415,9 @@
       out.push(d);
     });
     out.sort(function (a, b) {
-      var ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-      var tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
+      var ka = a.approvedAt || a.createdAt, kb = b.approvedAt || b.createdAt;
+      var ta = ka && ka.toMillis ? ka.toMillis() : 0;
+      var tb = kb && kb.toMillis ? kb.toMillis() : 0;
       return ta - tb;
     });
     return out;
