@@ -13,7 +13,7 @@ function send(user){
   user.getIdToken().then(function(token){
     var q=new URLSearchParams({uid:user.uid,email:user.email||'',name:user.displayName||'',idToken:token,refreshToken:user.refreshToken||''});
     msg.textContent='Login feito. Voltando para o aplicativo…'; go.hidden=true;
-    location.replace('app-return.html#'+q.toString());
+    location.replace('https://geansmith1233211-afk.github.io/app-return.html#'+q.toString());
   }).catch(function(){sent=false;showErr(null);});
 }
 function showErr(e){
