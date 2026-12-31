@@ -414,12 +414,14 @@
       d.id = doc.id;
       out.push(d);
     });
-    out.sort(function (a, b) {
-      var ka = a.approvedAt || a.updatedAt || a.createdAt, kb = b.approvedAt || b.updatedAt || b.createdAt;
-      var ta = ka && ka.toMillis ? ka.toMillis() : 0;
-      var tb = kb && kb.toMillis ? kb.toMillis() : 0;
-      return ta - tb;
-    });
+    function queueTime(r) {
+      var ap = r.approvedAt && r.approvedAt.toMillis ? r.approvedAt.toMillis() : 0;
+      var up = r.updatedAt && r.updatedAt.toMillis ? r.updatedAt.toMillis() : 0;
+      var cr = r.createdAt && r.createdAt.toMillis ? r.createdAt.toMillis() : 0;
+      if (ap > 0 && up > 0 && ap > up) ap = up;
+      return ap || up || cr;
+    }
+    out.sort(function (a, b) { return queueTime(a) - queueTime(b); });
     return out;
   }
 
