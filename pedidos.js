@@ -57,7 +57,7 @@
     '<div id="ped-admin"></div>' +
     '<h3 class="ped-queue-title">Fila de pedidos</h3>' +
     '<div id="ped-queue"><p class="ped-muted">Carregando a fila…</p></div>' +
-    '<p class="ped-muted ped-foot">1 conta = 1 pedido por jogo, sem repetir. ' +
+    '<p class="ped-muted ped-foot">Cada pessoa pode ter um pedido por vez, sem repetir jogo. ' +
     "Se o jogo já estiver na fila, apoia o pedido que já existe. " +
     "Todo pedido passa por aprovação antes de entrar na fila.</p>";
 
@@ -65,6 +65,15 @@
   var adminBox = root.querySelector("#ped-admin");
   var queueBox = root.querySelector("#ped-queue");
 
+  function statusAtivo(st) {
+    return st === "aguardando" || st === "aprovado" || st === "em_traducao";
+  }
+  function meuPedidoAtivo() {
+    for (var i = 0; i < myRequests.length; i++) {
+      if (statusAtivo(myRequests[i].status)) return myRequests[i];
+    }
+    return null;
+  }
   function displayName(u) {
     if (!u) return "";
     return u.displayName || (u.email || "").split("@")[0];
@@ -85,20 +94,26 @@
 
   function renderAuth() {
     if (user) {
+      var ativo = isAdmin ? null : meuPedidoAtivo();
       authBox.innerHTML =
         '<div class="ped-card">' +
         '<div class="ped-user"><span>Olá, <strong>' + esc(displayName(user)) + "</strong></span>" +
         '<button type="button" class="ped-link" id="ped-logout">Sair</button></div>' +
-        '<form id="ped-form">' +
+        (ativo
+          ? '<p class="ped-muted">Você já tem um pedido: <strong>' + esc(ativo.game) +
+            "</strong> (" + STATUS[ativo.status].label + "). Cada pessoa pode ter um pedido " +
+            "por vez. Quando a tradução ficar pronta, você pode pedir outro jogo.</p>"
+          : '<form id="ped-form">' +
         '<label>Nome do jogo<input name="game" required maxlength="80" placeholder="Ex.: The Chronicles of Narnia"></label>' +
         '<p class="ped-muted">Console: <strong>PlayStation 2</strong></p>' +
         '<label>Recado (opcional)<input name="note" maxlength="160" placeholder="Por que esse jogo merece tradução?"></label>' +
         '<button type="submit" class="ped-btn">Enviar pedido</button>' +
-        "</form>" +
+        "</form>") +
         '<div id="ped-mine"></div>' +
         "</div>";
       authBox.querySelector("#ped-logout").addEventListener("click", function () { auth.signOut(); });
-      authBox.querySelector("#ped-form").addEventListener("submit", submitRequest);
+      var pedForm = authBox.querySelector("#ped-form");
+      if (pedForm) pedForm.addEventListener("submit", submitRequest);
       renderMine();
       return;
     }
@@ -227,6 +242,22 @@
         msg(authBox, "Esse jogo já foi pedido e está aguardando aprovação. Sem repetir.");
       }
     }
+    function limiteAtingido(r) {
+      msg(authBox, "Você já tem um pedido: " + r.game + " (" + STATUS[r.status].label +
+        "). Um pedido por vez: quando a tradução ficar pronta, você pode pedir outro jogo.");
+      loadAll();
+    }
+    function confereLimite() {
+      return db.collection("requests").where("userId", "==", user.uid).get()
+        .then(function (snap) {
+          var achado = null;
+          snap.forEach(function (doc) {
+            var r = doc.data();
+            if (!achado && statusAtivo(r.status)) achado = r;
+          });
+          return achado;
+        });
+    }
     if (isAdmin) {
       // Dono consegue ler tudo: confere antes para não sobrescrever pedido alheio.
       ref.get().then(function (doc) {
@@ -237,11 +268,32 @@
       });
       return;
     }
-    // Cria direto, sem consultar antes: as regras negam a leitura de um
-    // pedido que ainda não existe, e a consulta prévia impedia o envio.
-    // Se o jogo já foi pedido, a criação é negada e nada é sobrescrito.
-    ref.set(data).then(sent).catch(function () {
-      ref.get().then(already).catch(function () { already(null); });
+    // Limite: um pedido ativo por pessoa. Confere os próprios pedidos antes
+    // de enviar (consulta permitida) e cria pedido + trava no mesmo lote,
+    // para as regras do servidor barrarem um segundo pedido ativo.
+    confereLimite().then(function (ativo) {
+      if (ativo) { limiteAtingido(ativo); return; }
+      var batch = db.batch();
+      batch.set(ref, data);
+      batch.set(db.collection("requestLocks").doc(user.uid), {
+        requestId: key,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      batch.commit().then(sent).catch(function () {
+        // Regras novas ainda não publicadas: a trava é negada e o lote cai.
+        // Sem pedido ativo, tenta do jeito antigo; se o jogo já foi pedido,
+        // a criação é negada e nada é sobrescrito.
+        confereLimite().then(function (ativo2) {
+          if (ativo2) { limiteAtingido(ativo2); return; }
+          ref.set(data).then(sent).catch(function () {
+            ref.get().then(already).catch(function () { already(null); });
+          });
+        }).catch(function () {
+          msg(authBox, "Não consegui enviar. Confere a internet e tenta de novo.");
+        });
+      });
+    }).catch(function () {
+      msg(authBox, "Não consegui enviar. Confere a internet e tenta de novo.");
     });
   }
 
