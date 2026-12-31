@@ -375,18 +375,18 @@
     ];
     if (user) {
       jobs.push(db.collection("requests").where("userId", "==", user.uid).get());
-      jobs.push(db.collection("admins").doc(user.uid).get());
       jobs.push(db.collectionGroup("supports").where("uid", "==", user.uid).get()
         .catch(function () { return null; }));
     }
     Promise.all(jobs).then(function (res) {
       queue = docsToList(res[0]);
       myRequests = user && res[1] ? docsToList(res[1]) : [];
-      isAdmin = !!(user && ((res[2] && res[2].exists) ||
-        (user.emailVerified && (user.email || "").toLowerCase() === "gean.smith1233211@gmail.com")));
+      // Painel só do dono: e-mail do Gean verificado. Sem caminho alternativo.
+      isAdmin = !!(user && user.emailVerified &&
+        (user.email || "").toLowerCase() === "gean.smith1233211@gmail.com");
       mySupports = {};
-      if (user && res[3]) {
-        res[3].forEach(function (doc) { mySupports[doc.ref.parent.parent.id] = true; });
+      if (user && res[2]) {
+        res[2].forEach(function (doc) { mySupports[doc.ref.parent.parent.id] = true; });
       }
       renderAuth(); renderQueue();
       if (isAdmin) {
